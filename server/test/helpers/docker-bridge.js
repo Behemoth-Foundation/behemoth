@@ -14,6 +14,10 @@
  * So on Linux we ALSO listen on that bridge address — same port — and hand
  * each connection to the same server. Never 0.0.0.0: the test server stays
  * off the network; only containers on this host can reach it.
+ *
+ * The same goes for a container port published on 127.0.0.1 (an AI engine —
+ * the agent only talks to engines published there, as on a real server):
+ * bridgeForward(port) forwards bridge:port → 127.0.0.1:port.
  * =============================================================================
  */
 const net = require('node:net');
@@ -42,4 +46,29 @@ async function alsoOnDockerBridge(srv) {
   return () => new Promise((r) => bridge.close(() => r()));
 }
 
-module.exports = { alsoOnDockerBridge, bridgeGateway };
+/**
+ * On Linux, forward <bridge address>:port → 127.0.0.1:port (a port Docker
+ * published on loopback), so an agent in a container reaches it at
+ * host.docker.internal:port. Returns a close() for t.after().
+ */
+async function bridgeForward(port) {
+  const ip = bridgeGateway();
+  if (!ip) return async () => {};
+  const socks = new Set();
+  const fwd = net.createServer((inbound) => {
+    const outbound = net.connect(port, '127.0.0.1');
+    for (const s of [inbound, outbound]) {
+      socks.add(s);
+      s.on('close', () => socks.delete(s));
+      s.on('error', () => (inbound.destroy(), outbound.destroy()));
+    }
+    inbound.pipe(outbound).pipe(inbound);
+  });
+  await new Promise((resolve, reject) => {
+    fwd.once('error', reject);
+    fwd.listen(port, ip, resolve);
+  });
+  return () => new Promise((r) => (socks.forEach((s) => s.destroy()), fwd.close(() => r())));
+}
+
+module.exports = { alsoOnDockerBridge, bridgeForward, bridgeGateway };
