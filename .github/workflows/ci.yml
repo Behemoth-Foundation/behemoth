@@ -24,7 +24,7 @@ jobs:
         image: mongo:9.0.4
         ports: ['127.0.0.1:27099:27017']
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
 
       - uses: actions/setup-node@v5
         with:
