@@ -1,0 +1,4 @@
+# Strings check-clean.sh lets through although they contain a deny-listed term.
+# PUBLIC addresses only — one extended regex per line, matched case-insensitively.
+# The project's YouTube channel (the tutorial videos):
+https://www\.youtube\.com/@RicoSuaveDev

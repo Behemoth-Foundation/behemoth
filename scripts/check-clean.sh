@@ -15,6 +15,11 @@
 #
 #   scripts/check-clean.sh          exit 0 = clean, 1 = hits (listed), 2 = no list
 #
+# ALLOWED: scripts/check-clean.allow (in the repo — PUBLIC addresses only,
+# e.g. the project's YouTube channel) lists exact strings, one extended regex
+# per line, that may contain a deny-listed term. They are blanked out before
+# matching; the same term anywhere else is still caught.
+#
 # Run it before every commit and every release.
 # =============================================================================
 set -euo pipefail
@@ -39,6 +44,12 @@ if [[ $rc -eq 2 ]]; then
   exit 2
 fi
 
+# The allowed strings, joined the same way ("" = none).
+ALLOW_FILE="$ROOT/scripts/check-clean.allow"
+ALLOW=""
+[[ -s "$ALLOW_FILE" ]] && ALLOW="$(grep -v -E '^[[:space:]]*(#|$)' "$ALLOW_FILE" | paste -sd '|' -)"
+export ALLOW
+
 cd "$ROOT"
 # Files git would ship: tracked + untracked-but-not-ignored. Outside a git
 # repo (first run), fall back to every file except dependencies / builds.
@@ -51,8 +62,14 @@ fi
 # Lockfiles are skipped: they only hold package names / registry URLs.
 HITS="$(printf '%s\n' "$FILES" | grep -v -E '(^|/)package-lock\.json$' | while IFS= read -r f; do
   [[ -f "$f" ]] || continue
-  # -I: skip binary files. Show file:line:match.
-  grep -I -n -i -E -o ".{0,30}($PATTERN).{0,30}" "$f" 2>/dev/null | sed "s#^#$f:#" || true
+  [[ "$f" == scripts/check-clean.allow ]] && continue # the allowed strings themselves
+  # -I: skip binary files. Show file:line:match. Allowed strings are blanked
+  # first (perl: case-insensitive on macOS and Linux; lines stay numbered).
+  if [[ -n "$ALLOW" ]] && grep -I -q '' "$f" 2>/dev/null; then
+    perl -pe 's/$ENV{ALLOW}//gi' "$f" | grep -n -i -E -o ".{0,30}($PATTERN).{0,30}" 2>/dev/null | sed "s#^#$f:#" || true
+  else
+    grep -I -n -i -E -o ".{0,30}($PATTERN).{0,30}" "$f" 2>/dev/null | sed "s#^#$f:#" || true
+  fi
 done)"
 
 # File NAMES count too (e.g. a template named after the old project).
