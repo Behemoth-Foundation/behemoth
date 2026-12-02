@@ -1,12 +1,22 @@
+# Dependabot — update pull requests, checked by CI like any other.
+# cooldown: only versions out for at least 14 days (the project's rule for
+# anything it pins). groups: packages that must move together in one PR
+# (tiptap's packages pin each other exactly — one at a time can't install).
 version: 2
 updates:
   - package-ecosystem: github-actions
     directory: /
     schedule: { interval: monthly }
+    cooldown: { default-days: 14 }
   - package-ecosystem: npm
     directories: [/server, /client]
     schedule: { interval: weekly }
     open-pull-requests-limit: 5
+    cooldown: { default-days: 14 }
+    groups:
+      tiptap:
+        patterns: ['@tiptap/*']
   - package-ecosystem: gomod
     directory: /agent-go
     schedule: { interval: monthly }
+    cooldown: { default-days: 14 }

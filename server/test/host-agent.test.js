@@ -36,6 +36,7 @@ const os = require('node:os');
 const path = require('node:path');
 const https = require('node:https');
 const { execFileSync, spawnSync } = require('node:child_process');
+const { alsoOnDockerBridge } = require('./helpers/docker-bridge');
 
 const R = path.join(__dirname, '..', '..');
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -128,6 +129,7 @@ test('Host agent: services, Ubuntu updates + reboot and the firewall through the
   app.use('/api/agent', require(`${R}/server/src/routes/agentApi`).api);
   const srv = https.createServer({ key: fs.readFileSync(path.join(work, 'tls.key')), cert: certPem }, app);
   await new Promise((r) => srv.listen(0, '127.0.0.1', r));
+  t.after(await alsoOnDockerBridge(srv)); // Linux: the agent container reaches it via the Docker bridge
   t.after(() => new Promise((r) => (srv.closeAllConnections(), srv.close(r))));
   const URL_ = `https://host.docker.internal:${srv.address().port}`;
 
