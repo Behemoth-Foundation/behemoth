@@ -16,7 +16,7 @@
   "dependencies": {
     "@react-three/drei": "^10.7.9",
     "@react-three/fiber": "^9.8.2",
-    "@tiptap/core": "^3.32.3",
+    "@tiptap/core": "^3.35.1",
     "@tiptap/extension-list": "^3.32.3",
     "@tiptap/extension-table": "^3.32.3",
     "@tiptap/extensions": "^3.32.3",
