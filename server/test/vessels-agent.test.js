@@ -177,7 +177,14 @@ test('Vessels on an agent: allow, containers, exec, stacks, disallow', { timeout
   const stats = await V('GET', `/containers/${web}/stats`);
   assert.equal(typeof stats.cpuPct, 'number');
   await V('POST', `/containers/${web}/stop`);
-  assert.equal((await V('GET', '/containers')).containers.find((c) => c.name === web).state, 'exited');
+  // The listing can still say "running" for a moment after the stop answers (seen on CI): wait for it.
+  let state;
+  for (let i = 0; i < 30; i += 1) {
+    state = (await V('GET', '/containers')).containers.find((c) => c.name === web).state;
+    if (state === 'exited') break;
+    await sleep(500);
+  }
+  assert.equal(state, 'exited');
   await V('POST', `/containers/${web}/start`);
 
   // A risky one: refused without the code, WITH the reasons; a never-mount refused outright.
