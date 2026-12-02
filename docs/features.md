@@ -3,7 +3,7 @@
 Behemoth is a control panel for your server that looks and works like a
 desktop: every tool is an **app** with an icon, and opens in a window. This
 page lists every feature in plain words, with how to set each one up. The
-tutorial videos follow the same order.
+[tutorial videos](https://www.youtube.com/@RicoSuaveDev) follow the same order.
 
 **Before you start:** you need a Linux server (Ubuntu) you can reach over
 SSH, and a domain name pointed at it (or just its IP address).

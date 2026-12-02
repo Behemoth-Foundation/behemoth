@@ -5,10 +5,34 @@
 
 <p align="center">
   <a href="LICENSE"><img src="https://img.shields.io/badge/licence-AGPL--3.0-blue" alt="Licence: AGPL-3.0"></a>
+  <a href="https://www.youtube.com/@RicoSuaveDev"><img src="https://img.shields.io/badge/video%20tutorials-YouTube-red?logo=youtube" alt="Video tutorials on YouTube"></a>
 </p>
 
 Behemoth is a self-hosted server console: one HTTPS page with a desktop of
 apps for running a server and the sites on it.
+
+**New to Behemoth?** Watch the [video tutorials on YouTube](https://www.youtube.com/@RicoSuaveDev):
+short captioned videos that show every app and how to set it up, from
+installing Behemoth onwards. Every feature in plain words: [docs/features.md](docs/features.md).
+
+## Screenshots
+
+<table>
+  <tr>
+    <td width="50%"><img src="docs/screenshots/desktop.jpg" alt="The Behemoth desktop with the Overview app open: live CPU, memory, load, network and uptime"><br><sub><b>The desktop</b> — every tool is an app, in its own window</sub></td>
+    <td width="50%"><img src="docs/screenshots/sites.jpg" alt="The Add a site wizard, every check green: folder, domain, health check, settings file, log and service"><br><sub><b>Sites</b> — add your website; every setting is checked live</sub></td>
+  </tr>
+  <tr>
+    <td><img src="docs/screenshots/security.jpg" alt="The Security dashboard: open alerts and incidents, blocked addresses, security events and website requests per hour"><br><sub><b>Security</b> — alerts, incidents, blocks and a posture check</sub></td>
+    <td><img src="docs/screenshots/backups.jpg" alt="A nightly backup job: last backup OK and last proven restore passed"><br><sub><b>Backups</b> — encrypted, scheduled, and test-restored to prove they work</sub></td>
+  </tr>
+  <tr>
+    <td><img src="docs/screenshots/ai.jpg" alt="AI Chat answering a question with a small local model"><br><sub><b>AI</b> — models on your own server, AI Chat and AI agents</sub></td>
+    <td><img src="docs/screenshots/vessels.jpg" alt="Vessels: two running containers and one container's settings and live logs"><br><sub><b>Vessels</b> — Docker containers, without the keys to the whole server</sub></td>
+  </tr>
+</table>
+
+## The apps
 
 | App | What it does |
 | --- | --- |
