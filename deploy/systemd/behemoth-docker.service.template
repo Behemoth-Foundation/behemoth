@@ -1,0 +1,43 @@
+# =============================================================================
+# behemoth-docker.service — the Docker helper (Vessels) — deploy.sh fills __NODE__
+# =============================================================================
+# Root, because Docker's socket is root. Behemoth's user never joins the
+# `docker` group; it asks THIS helper (its own socket, 0660, Behemoth's
+# group), which passes on a checked subset of Docker's API
+# (/opt/behemoth-docker/rules.js). No network: Unix sockets only.
+# Installed only when Docker is on this server.
+# =============================================================================
+[Unit]
+Description=Behemoth Docker helper (Vessels: a checked subset of Docker, root, Unix socket only)
+After=docker.service local-fs.target
+Wants=docker.service
+
+[Service]
+Type=simple
+User=root
+EnvironmentFile=/etc/behemoth/docker-helper.env
+ExecStart=__NODE__ /opt/behemoth-docker/helper.js
+Restart=on-failure
+RestartSec=3
+
+RuntimeDirectory=behemoth-docker
+RuntimeDirectoryMode=0755
+
+PrivateNetwork=yes
+RestrictAddressFamilies=AF_UNIX
+NoNewPrivileges=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectKernelLogs=yes
+ProtectControlGroups=yes
+ProtectClock=yes
+ProtectHostname=yes
+ProtectSystem=strict
+ProtectHome=yes
+LockPersonality=yes
+RestrictRealtime=yes
+RestrictNamespaces=yes
+SystemCallArchitectures=native
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,90 @@
+/* desktop/SocToasts.module.css — SOC alert toasts (above every window) */
+.stack {
+  position: fixed;
+  top: 14px;
+  right: 14px;
+  z-index: 8000; /* over the window area, under the taskbar's menus (9000) */
+  display: grid;
+  gap: 8px;
+  width: min(360px, calc(100vw - 32px));
+}
+
+.toast {
+  display: flex;
+  align-items: flex-start;
+  border-radius: 14px;
+  border: 1px solid var(--line);
+  border-left: 4px solid var(--danger);
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: 0 14px 40px rgba(0, 0, 0, 0.28);
+  animation: in 0.25s ease-out;
+}
+
+.critical {
+  background: color-mix(in srgb, var(--danger) 10%, var(--surface));
+}
+
+.body {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  gap: 2px;
+  padding: 10px 6px 10px 12px;
+  border: 0;
+  background: none;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.sev {
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--danger);
+}
+
+.title {
+  font-size: 13px;
+}
+
+.msg {
+  font-size: 12px;
+  color: var(--text-muted);
+  overflow-wrap: anywhere;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.close {
+  flex: 0 0 auto;
+  margin: 6px;
+  width: 26px;
+  height: 26px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--text-muted);
+  cursor: pointer;
+}
+
+.close:hover {
+  background: var(--hover);
+}
+
+@keyframes in {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .toast {
+    animation: none;
+  }
+}

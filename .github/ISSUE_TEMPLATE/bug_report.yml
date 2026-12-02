@@ -1,0 +1,48 @@
+name: Bug report
+description: Something in Behemoth doesn't work as it should
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Security problem? **Don't file it here** — use private reporting (see SECURITY.md).
+        Please remove passwords, keys, tokens, domains and IP addresses from anything you paste.
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: What you did, what you expected, and what happened instead.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: "1. Open the Sites app\n2. …"
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Behemoth version
+      description: The About app, or `version` in /opt/behemoth/current/server/package.json
+    validations:
+      required: true
+  - type: dropdown
+    id: install
+    attributes:
+      label: How it runs
+      options: [install.sh on a server, Docker (compose.yaml), Development (behemoth.sh)]
+    validations:
+      required: true
+  - type: input
+    id: os
+    attributes:
+      label: Server OS
+      placeholder: Ubuntu 24.04 amd64
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs or screenshots
+      description: "e.g. journalctl -u behemoth -n 100 — with secrets removed"
+      render: text

@@ -1,0 +1,328 @@
+/* apps/sites/Sites.module.css — the Sites app (on top of soc.module.css). */
+
+.wrap {
+  padding: 18px 20px;
+  display: grid;
+  gap: 14px;
+  align-content: start;
+}
+
+.intro {
+  margin: 0;
+  flex: 1 1 320px;
+  color: var(--text-muted);
+  font-size: 13px;
+}
+
+.empty {
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  padding: 40px 0;
+  color: var(--text-muted);
+}
+
+.list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 10px;
+}
+
+.card {
+  display: grid;
+  gap: 10px;
+  padding: 14px 16px;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  background: var(--surface-2);
+}
+
+.head {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.title {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+.meta {
+  color: var(--text-muted);
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+
+.actions {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+/* Last check: green = all good, red = problems, grey = never checked. */
+.dot {
+  flex: none;
+  width: 10px;
+  height: 10px;
+  margin-top: 5px;
+  border-radius: 50%;
+  background: var(--line);
+}
+
+.dotOk {
+  background: var(--ok);
+}
+
+.dotBad {
+  background: var(--danger);
+}
+
+/* Capability chips */
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 9px;
+  border-radius: 999px;
+  font-size: 11px;
+  border: 1px solid var(--line);
+  color: var(--text-muted);
+}
+
+.chipOn {
+  border-color: transparent;
+  background: rgba(22, 163, 74, 0.14);
+  color: var(--ok);
+  font-weight: 600;
+}
+
+.chipLater {
+  border-style: dashed;
+  opacity: 0.75;
+}
+
+/* The checks: ✓ ok · ✗ problem · ! couldn't check here / a note */
+.checks {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 4px;
+  font-size: 12px;
+}
+
+.checks li {
+  display: flex;
+  gap: 6px;
+  align-items: flex-start;
+  overflow-wrap: anywhere;
+}
+
+.checks li svg {
+  flex: none;
+  margin-top: 2px;
+}
+
+.ok {
+  color: var(--ok);
+}
+
+.bad {
+  color: var(--danger);
+}
+
+.maybe {
+  color: var(--warn);
+}
+
+/* The wizard */
+.wizard {
+  width: min(640px, 100%);
+}
+
+.steps {
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin: 0 0 4px;
+  padding: 0;
+}
+
+.steps button {
+  border: 0;
+  background: none;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font: inherit;
+  font-size: 12px;
+  color: var(--text-muted);
+  cursor: pointer;
+}
+
+.steps button:disabled {
+  cursor: default;
+  opacity: 0.6;
+}
+
+.steps .stepOn {
+  background: var(--selected);
+  color: var(--text);
+  font-weight: 700;
+}
+
+.hint {
+  margin: 0;
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.logRow {
+  display: grid;
+  grid-template-columns: 1fr auto auto;
+  gap: 6px;
+  align-items: center;
+}
+
+@media (max-width: 600px) {
+  .logRow {
+    grid-template-columns: 1fr auto;
+  }
+}
+
+/* --- Behemoth agents (Agents.jsx) ------------------------------------------ */
+.agentsDialog {
+  width: min(720px, 100%);
+}
+.agentAdd {
+  display: grid;
+  gap: 10px;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface-2);
+}
+.agentList {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+}
+.agentCard {
+  display: grid;
+  gap: 6px;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface-2);
+}
+.agentStats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  font-size: 12px;
+  color: var(--text-muted);
+}
+/* The Agents app's sparklines (the last half hour of CPU / memory). */
+.spark {
+  vertical-align: middle;
+  color: var(--accent, #a78bfa);
+  margin: 0 2px;
+}
+.agentRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+}
+.copyBox {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+}
+.copyBox code {
+  flex: 1;
+  min-width: 0;
+  font-size: 12px;
+  overflow-wrap: anywhere;
+  user-select: all;
+}
+.snippet {
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: rgba(15, 18, 35, 0.9);
+  color: #e5e7eb;
+  font: 12px/1.45 ui-monospace, SFMono-Regular, Menlo, monospace;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+/* --- Firewall dialog (Firewall.jsx) ---------------------------------------- */
+.modeList {
+  display: grid;
+  gap: 6px;
+}
+.modeOption {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  padding: 9px 11px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface-2);
+  cursor: pointer;
+}
+.modeOption span {
+  display: grid;
+  gap: 2px;
+}
+.modeOn {
+  border-color: var(--brand-indigo);
+}
+.modeOption input {
+  margin-top: 3px;
+}
+
+/* The servers list shown inline (the Agents app) instead of as a dialog. */
+.agentsInline {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+/* Hosting (Hosting.jsx): the dialog + the exact config it writes. */
+.hostingDialog {
+  width: min(760px, 94%);
+  /* Fits the app's window (not the browser's): the title never hides. */
+  max-height: calc(100% - 32px);
+  overflow-y: auto;
+}
+.hostingPre {
+  margin: 6px 0 0;
+  max-height: 260px;
+  overflow: auto;
+  font-size: 11.5px;
+  white-space: pre;
+  background: var(--surface-2);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 8px 10px;
+}

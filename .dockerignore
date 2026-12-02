@@ -1,0 +1,17 @@
+.git
+**/node_modules
+client/dist
+server/.env
+server/.env.*
+!server/.env.example
+server/data
+server/logs
+scripts/.denylist
+.env
+**/.DS_Store
+assets
+agent-go/dist
+.dev
+.github
+dist
+tutorial-out

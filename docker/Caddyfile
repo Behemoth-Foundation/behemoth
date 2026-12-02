@@ -1,0 +1,49 @@
+# =============================================================================
+# docker/Caddyfile — HTTPS in front of Behemoth (compose.yaml)
+# =============================================================================
+# BEHEMOTH_DOMAIN (compose .env):
+#   a real domain → Caddy gets a Let's Encrypt certificate by itself (ports
+#                   80 + 443 must reach this machine, DNS pointing here)
+#   localhost     → Caddy's own local certificate (the browser warns once —
+#                   or trust Caddy's root: docker compose exec caddy caddy trust)
+#
+# SITES (Phase 16 — Sites → a site → "Serve it"): Behemoth writes one block
+# per site into the caddy-sites volume (imported at the end) and reloads
+# Caddy through its admin API on a UNIX SOCKET in the caddy-admin volume —
+# shared only with the Behemoth container, never on the network. Caddy checks
+# every load and keeps the running config if a new one is wrong.
+# =============================================================================
+{
+	# The admin API: only this socket (no TCP port). 0666: Behemoth's
+	# container runs as an unprivileged user; nothing else mounts the volume.
+	admin unix//run/caddy-admin/admin.sock|0666
+}
+
+{$BEHEMOTH_DOMAIN:localhost} {
+	encode gzip
+	header {
+		Strict-Transport-Security "max-age=31536000"
+		X-Content-Type-Options "nosniff"
+		Referrer-Policy "no-referrer"
+		X-Frame-Options "DENY"
+		X-Robots-Tag "noindex, nofollow"
+		-Server
+	}
+	request_body {
+		max_size 100MB
+	}
+	reverse_proxy behemoth:5055
+}
+
+# Phase 17: the status pages' listener — the Cloudflare tunnel's ONLY target
+# (compose "tunnel" profiles → http://caddy:8099). Not published on the host:
+# only containers on the web network reach it. Serves the status files only.
+:8099 {
+	root * /srv/www/status
+	@hidden path */.*
+	respond @hidden 404
+	file_server
+}
+
+# The sites Behemoth serves (behemoth-site-<slug>.caddy — generated, don't edit).
+import /etc/caddy/sites/*.caddy

@@ -1,0 +1,214 @@
+# =============================================================================
+# Behemoth — Nginx site config (TEMPLATE)
+# =============================================================================
+# deploy/deploy.sh fills in the placeholders and installs this as
+#   /etc/nginx/sites-available/behemoth   (symlinked into sites-enabled)
+# Edit THIS file, not the installed copy — the next deploy overwrites it.
+#
+# Placeholders:
+#   __BEHEMOTH_DOMAIN__  e.g. behemoth.example.com (IP-only installs: "_",
+#                        nginx's catch-all name)
+#   __DEFAULT_SERVER__   " default_server" for IP-only installs (Behemoth answers
+#                        every request to this server's address), empty otherwise
+#   __SSL_CERT__ / __SSL_KEY__   Let's Encrypt's files for the domain, or the
+#                        self-signed pair deploy.sh makes for IP-only installs
+#   __BEHEMOTH_PORT__    BEHEMOTH_PORT from server/.env (5055)
+#   __UPLOAD_MAX_MB__    BEHEMOTH_UPLOAD_MAX_MB (100) — the Files app's upload limit
+#
+# Everything (the GUI and /api) goes to Behemoth's Node process on
+# 127.0.0.1, which serves its own built client (SERVE_CLIENT=true).
+#
+#   __CF_ACCESS_GUARD__  OPTIONAL Cloudflare Access: when it's used, deploy.sh
+#                        puts a check here that refuses requests WITHOUT the
+#                        Access token header (someone going around Cloudflare
+#                        straight to the server's IP); otherwise it's empty.
+#                        Behemoth's own login with 2FA always applies.
+# =============================================================================
+
+# Access log = nginx's "combined" format + the site that answered
+# ("$server_name": the matched server block — NOT the Host header, which an
+# attacker controls). Behemoth's Security app reads it to tell which app
+# an IP went after: a site or Behemoth itself (soc/normalize.js fromNginx).
+log_format behemoth_vhost '$remote_addr - $remote_user [$time_local] "$request" '
+              '$status $body_bytes_sent "$http_referer" "$http_user_agent" "$server_name"';
+
+upstream behemoth_app {
+    server 127.0.0.1:__BEHEMOTH_PORT__;
+    keepalive 8;
+}
+
+# --- HTTP (port 80) ----------------------------------------------------------
+server {
+    listen 80__DEFAULT_SERVER__;
+    listen [::]:80__DEFAULT_SERVER__;
+    server_name __BEHEMOTH_DOMAIN__;
+    access_log /var/log/nginx/access.log behemoth_vhost;
+
+    location ^~ /.well-known/acme-challenge/ {
+        root /var/www/certbot;
+        default_type "text/plain";
+    }
+
+    location / {
+        return 301 https://$host$request_uri;
+    }
+}
+
+# --- HTTPS (port 443) ----------------------------------------------------------
+server {
+    listen 443 ssl http2__DEFAULT_SERVER__;
+    listen [::]:443 ssl http2__DEFAULT_SERVER__;
+    server_name __BEHEMOTH_DOMAIN__;
+    access_log /var/log/nginx/access.log behemoth_vhost;
+
+    ssl_certificate     __SSL_CERT__;
+    ssl_certificate_key __SSL_KEY__;
+    ssl_protocols TLSv1.2 TLSv1.3;
+    ssl_prefer_server_ciphers off;
+    ssl_session_cache shared:behemoth_ssl:5m;
+    ssl_session_timeout 1d;
+    ssl_session_tickets off;
+
+    add_header Strict-Transport-Security "max-age=31536000" always;
+    add_header X-Content-Type-Options "nosniff" always;
+    add_header Referrer-Policy "no-referrer" always;
+    add_header X-Frame-Options "DENY" always;
+    add_header X-Robots-Tag "noindex, nofollow" always;
+
+    # Files app uploads (Behemoth checks the same limit itself).
+    client_max_body_size __UPLOAD_MAX_MB__m;
+
+    gzip on;
+    gzip_vary on;
+    gzip_comp_level 5;
+    gzip_types text/css application/javascript application/json image/svg+xml text/plain;
+
+    # Certificate renewals (certbot webroot) — also works behind a proxy / CDN.
+    location ^~ /.well-known/acme-challenge/ {
+        root /var/www/certbot;
+        default_type "text/plain";
+    }
+
+    # Files app uploads: stream straight through to Behemoth (no
+    # buffering a 500 MB file to Nginx's disk first), no timeout cut-off.
+    location /api/files/upload {
+        __CF_ACCESS_GUARD__
+        proxy_pass http://behemoth_app;
+        proxy_http_version 1.1;
+        proxy_set_header Connection "";
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_set_header X-Forwarded-Host $host;
+        proxy_request_buffering off;
+        proxy_read_timeout 1h;
+        proxy_send_timeout 1h;
+    }
+
+    location / {
+        __CF_ACCESS_GUARD__
+        proxy_pass http://behemoth_app;
+        proxy_http_version 1.1;
+        proxy_set_header Connection "";
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_set_header X-Forwarded-Host $host;
+        proxy_read_timeout 120s; # long requests (e.g. a vulnerability scan) get time to answer
+    }
+}
+
+# =============================================================================
+# OpenClaw (Phase 20, server/src/ai/openclawProxy.js): its web UI on its OWN
+# origin (https://<this server>:__OPENCLAW_PUBLIC_PORT__) — third-party code
+# that must not run with Behemoth's session. Behemoth's second loopback port
+# checks the sign-in (admins only) and passes it on, WebSockets included.
+# Same certificate, same Cloudflare Access guard.
+# =============================================================================
+map $http_upgrade $behemoth_agent_connection {
+    default upgrade;
+    ''      close;
+}
+server {
+    listen __OPENCLAW_PUBLIC_PORT__ ssl http2__DEFAULT_SERVER__;
+    listen [::]:__OPENCLAW_PUBLIC_PORT__ ssl http2__DEFAULT_SERVER__;
+    server_name __BEHEMOTH_DOMAIN__;
+    access_log /var/log/nginx/access.log behemoth_vhost;
+
+    ssl_certificate     __SSL_CERT__;
+    ssl_certificate_key __SSL_KEY__;
+    ssl_protocols TLSv1.2 TLSv1.3;
+    ssl_prefer_server_ciphers off;
+    ssl_session_cache shared:behemoth_ssl:5m;
+    ssl_session_timeout 1d;
+    ssl_session_tickets off;
+
+    add_header Strict-Transport-Security "max-age=31536000" always;
+    add_header X-Content-Type-Options "nosniff" always;
+    add_header Referrer-Policy "no-referrer" always;
+    add_header X-Robots-Tag "noindex, nofollow" always;
+    # (no X-Frame-Options / CSP here: OpenClaw sends its own)
+
+    client_max_body_size 20m; # OpenClaw's own limit per request
+
+    location / {
+        __CF_ACCESS_GUARD__
+        proxy_pass http://127.0.0.1:__OPENCLAW_PORT__;
+        proxy_http_version 1.1;
+        proxy_set_header Upgrade $http_upgrade;
+        proxy_set_header Connection $behemoth_agent_connection;
+        # $http_host keeps ":__OPENCLAW_PUBLIC_PORT__" — OpenClaw's origin.
+        proxy_set_header Host $http_host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_buffering off;      # answers stream
+        proxy_read_timeout 1h;    # its WebSocket stays open
+        proxy_send_timeout 1h;
+    }
+}
+
+# =============================================================================
+# Hermes Agent (Phase 20d, server/src/ai/hermesProxy.js): the same, on its
+# own origin (https://<this server>:__HERMES_PUBLIC_PORT__). Behemoth signs it in.
+# =============================================================================
+server {
+    listen __HERMES_PUBLIC_PORT__ ssl http2__DEFAULT_SERVER__;
+    listen [::]:__HERMES_PUBLIC_PORT__ ssl http2__DEFAULT_SERVER__;
+    server_name __BEHEMOTH_DOMAIN__;
+    access_log /var/log/nginx/access.log behemoth_vhost;
+
+    ssl_certificate     __SSL_CERT__;
+    ssl_certificate_key __SSL_KEY__;
+    ssl_protocols TLSv1.2 TLSv1.3;
+    ssl_prefer_server_ciphers off;
+    ssl_session_cache shared:behemoth_ssl:5m;
+    ssl_session_timeout 1d;
+    ssl_session_tickets off;
+
+    add_header Strict-Transport-Security "max-age=31536000" always;
+    add_header X-Content-Type-Options "nosniff" always;
+    add_header Referrer-Policy "no-referrer" always;
+    add_header X-Robots-Tag "noindex, nofollow" always;
+    # (no X-Frame-Options / CSP here: Hermes sends its own)
+
+    client_max_body_size 50m; # files and voice notes to Hermes
+
+    location / {
+        __CF_ACCESS_GUARD__
+        proxy_pass http://127.0.0.1:__HERMES_PORT__;
+        proxy_http_version 1.1;
+        proxy_set_header Upgrade $http_upgrade;
+        proxy_set_header Connection $behemoth_agent_connection;
+        # $http_host keeps ":__HERMES_PUBLIC_PORT__" — Hermes's origin.
+        proxy_set_header Host $http_host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_buffering off;      # answers stream
+        proxy_read_timeout 1h;    # its WebSocket stays open
+        proxy_send_timeout 1h;
+    }
+}

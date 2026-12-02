@@ -1,0 +1,36 @@
+# Dependencies + builds
+node_modules/
+client/dist/
+
+# Secrets — the real settings never go into git (server/.env.example does)
+.env
+.env.*
+!.env.example
+
+# Runtime data written by the server (audit log, env backups, uploads, trash)
+server/logs/
+server/data/
+
+# Local deny-list for scripts/check-clean.sh (it would leak what it hides)
+scripts/.denylist
+
+# OS / editor clutter
+.DS_Store
+*.swp
+.vscode/
+.idea/
+
+# Local dev data (behemoth.sh: the dev MongoDB)
+.dev/
+
+# Release builds (scripts/release.sh)
+dist/
+
+# Backups app: staging + restores in development (server/src/backups)
+server/backup-work/
+
+# The Go agent's builds (scripts/build-agent-go.sh)
+agent-go/dist/
+
+# Tutorial videos (scripts/tutorial) — big files, made on demand
+tutorial-out/

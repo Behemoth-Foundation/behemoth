@@ -1,0 +1,12 @@
+{
+  "id": "__ID__",
+  "name": "__NAME__",
+  "version": "0.1.0",
+  "description": "A Behemoth custom app.",
+  "category": "Tools",
+  "icon": "assets/icon.svg",
+  "entry": "index.html",
+  "author": "",
+  "permissions": ["sites:read", "storage", "theme"],
+  "routes": [{ "path": "/components", "title": "Components", "description": "Every UI-kit component." }]
+}

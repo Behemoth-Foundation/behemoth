@@ -1,0 +1,411 @@
+/* =============================================================================
+   apps/soc/soc.module.css — The SOC tabs (on top of Security.module.css:
+   .table .mono .muted .card … come from there)
+   ============================================================================= */
+
+/* --- Severity badges -------------------------------------------------------- */
+.sev {
+  display: inline-block;
+  padding: 1px 8px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: capitalize;
+  white-space: nowrap;
+}
+.sev_critical {
+  background: var(--danger);
+  color: #fff;
+}
+.sev_high {
+  background: rgba(220, 38, 38, 0.14);
+  color: var(--danger);
+}
+.sev_medium {
+  background: rgba(217, 119, 6, 0.14);
+  color: var(--warn);
+}
+.sev_low {
+  background: rgba(79, 70, 229, 0.12);
+  color: var(--brand-indigo);
+}
+.sev_info {
+  background: var(--line);
+  color: var(--text-muted);
+}
+:global([data-theme='dark']) .sev_low {
+  color: #a5b4fc;
+}
+
+.pill {
+  display: inline-block;
+  padding: 1px 8px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 600;
+  background: var(--line);
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+/* Targeted app (common.jsx Targets) */
+.targets {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.app_app {
+  background: rgba(59, 130, 246, 0.16);
+  color: #60a5fa;
+}
+.app_console {
+  background: rgba(168, 85, 247, 0.16);
+  color: #c084fc;
+}
+.app_server {
+  background: rgba(245, 158, 11, 0.16);
+  color: #f59e0b;
+}
+.pillOk {
+  background: rgba(22, 163, 74, 0.14);
+  color: var(--ok);
+}
+.pillBad {
+  background: rgba(220, 38, 38, 0.14);
+  color: var(--danger);
+}
+
+/* Expandable attacker rows (Honeypot) */
+.caret {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 2px;
+  background: transparent;
+  border: none;
+  color: var(--text-muted);
+  cursor: pointer;
+}
+.detailRow > td {
+  background: var(--surface-1);
+  padding: 8px 10px;
+}
+.detailList {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 4px 14px;
+  margin: 0;
+  font-size: 12px;
+}
+.detailList dt {
+  color: var(--text-muted);
+  font-weight: 600;
+}
+.detailList dd {
+  margin: 0;
+  min-width: 0;
+  word-break: break-all;
+}
+
+/* Segmented window toggle (Honeypot 7d / 30d) */
+.segmented {
+  display: inline-flex;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  overflow: hidden;
+}
+.seg,
+.segOn {
+  padding: 3px 10px;
+  font-size: 12px;
+  font-weight: 600;
+  background: transparent;
+  color: var(--text-muted);
+  border: none;
+  cursor: pointer;
+}
+.segOn {
+  background: var(--surface-1);
+  color: var(--text);
+}
+
+/* --- Layout helpers --------------------------------------------------------- */
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.spacer {
+  flex: 1;
+}
+.grid2 {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+  gap: 12px;
+}
+.panel {
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface-2);
+  padding: 12px 14px;
+  min-width: 0;
+  display: grid;
+  gap: 8px;
+  align-content: start;
+}
+.panelTitle {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+.select {
+  height: 34px;
+  min-width: 130px;
+}
+.field {
+  height: 34px;
+  min-width: 160px;
+  flex: 1 1 180px;
+  max-width: 320px;
+}
+
+/* A clickable IP / link inside tables. */
+.link {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--brand-indigo);
+  font: inherit;
+  cursor: pointer;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+.link:hover {
+  text-decoration: underline;
+}
+:global([data-theme='dark']) .link {
+  color: #a5b4fc;
+}
+.mono.link,
+.link.mono {
+  font-family: var(--mono);
+  font-size: 12px;
+}
+
+.clickRow {
+  cursor: pointer;
+}
+.clickRow:hover {
+  background: var(--hover);
+}
+.selected {
+  background: rgba(79, 70, 229, 0.08);
+}
+
+.check {
+  width: 16px;
+  height: 16px;
+  accent-color: var(--brand-indigo);
+}
+
+.pre {
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  font-family: var(--mono);
+  font-size: 11.5px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  max-height: 260px;
+  overflow: auto;
+}
+
+.empty {
+  margin: 0;
+  padding: 14px;
+  border-radius: 12px;
+  border: 1px dashed var(--line);
+  color: var(--text-muted);
+  font-size: 13px;
+}
+
+/* --- Big numbers on the dashboard -------------------------------------------- */
+.stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+  gap: 10px;
+}
+.sevBar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+/* --- Timeline (incidents) ---------------------------------------------------- */
+.timeline {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+}
+.timeline li {
+  display: grid;
+  grid-template-columns: 116px 1fr;
+  gap: 2px 10px;
+  font-size: 13px;
+}
+.tlWhen {
+  color: var(--text-muted);
+  font-size: 12px;
+}
+.tlBody {
+  border-left: 2px solid var(--line);
+  padding-left: 10px;
+  overflow-wrap: anywhere;
+}
+.tl_note .tlBody {
+  border-left-color: var(--brand-indigo);
+}
+.tl_action .tlBody {
+  border-left-color: var(--danger);
+}
+.tl_status .tlBody,
+.tl_assign .tlBody {
+  border-left-color: var(--ok);
+}
+.tlBy {
+  font-weight: 600;
+  margin-right: 6px;
+}
+
+.note {
+  width: 100%;
+  min-height: 70px;
+  resize: vertical;
+  padding: 10px 12px;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  font-size: 13px;
+}
+
+/* --- Slide-over (IP details) and dialogs, inside the window ----------------- */
+.overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 20;
+  background: rgba(15, 18, 35, 0.32);
+  display: flex;
+  justify-content: flex-end;
+}
+.drawer {
+  width: min(620px, 100%);
+  height: 100%;
+  overflow: auto;
+  background: var(--surface);
+  border-left: 1px solid var(--line);
+  box-shadow: -12px 0 32px rgba(0, 0, 0, 0.18);
+  padding: 16px;
+  display: grid;
+  align-content: start;
+  gap: 12px;
+}
+.dialogWrap {
+  position: absolute;
+  inset: 0;
+  z-index: 30;
+  background: rgba(15, 18, 35, 0.32);
+  display: grid;
+  place-items: center;
+  padding: 16px;
+}
+.dialog {
+  width: min(460px, 100%);
+  max-height: 100%;
+  overflow: auto;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  box-shadow: 0 18px 50px rgba(0, 0, 0, 0.25);
+  padding: 18px;
+  display: grid;
+  gap: 12px;
+}
+.dialog h3,
+.drawer h3 {
+  margin: 0;
+  font-size: 16px;
+}
+.label {
+  display: grid;
+  gap: 4px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+.input {
+  height: 34px;
+  padding: 0 12px;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  font-size: 13px;
+}
+.checkLabel {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+}
+.warnBox {
+  margin: 0;
+  padding: 9px 12px;
+  border-radius: 10px;
+  background: rgba(220, 38, 38, 0.1);
+  color: var(--danger);
+  font-size: 13px;
+}
+.small {
+  font-size: 12px;
+}
+
+/* Narrow windows / phones: wide tables scroll sideways inside their panel
+   (never the page) instead of squeezing text to one letter per line. */
+.scrollX {
+  overflow-x: auto;
+  min-width: 0;
+}
+.scrollX > table {
+  min-width: 640px;
+}
+
+/* Honeypot: the exact (fake) file served to an attacker, shown in full. */
+.servedLabel {
+  margin: 8px 0 4px;
+  font-size: 12px;
+  color: var(--text-muted);
+}
+.served {
+  margin: 0;
+  max-height: 360px;
+  overflow: auto;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--text);
+  font: 12px/1.5 ui-monospace, SFMono-Regular, Menlo, monospace;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.wrapAll {
+  overflow-wrap: anywhere;
+}

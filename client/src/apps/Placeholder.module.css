@@ -1,0 +1,44 @@
+.wrap {
+  height: 100%;
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: 12px;
+  padding: 32px 24px;
+  text-align: center;
+}
+
+.badge {
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: var(--selected);
+  color: var(--brand-indigo);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+/* Dark mode (data-theme set by main.jsx: the Settings choice, or the device) */
+:global([data-theme='dark']) .badge {
+  color: #a5b4fc;
+}
+
+.title {
+  margin: 0;
+  font-size: 20px;
+}
+
+.list {
+  margin: 4px 0 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 8px;
+  max-width: 460px;
+  color: var(--text-muted);
+}
+
+.list li::before {
+  content: '•';
+  color: var(--brand-cyan);
+  margin-right: 8px;
+}

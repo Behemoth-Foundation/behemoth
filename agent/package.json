@@ -1,0 +1,10 @@
+{
+  "name": "behemoth-agent",
+  "version": "0.2.0",
+  "description": "Behemoth host agent: ships logs to Behemoth's SOC and runs approved actions. Calls out only, no dependencies.",
+  "private": true,
+  "license": "AGPL-3.0-only",
+  "main": "agent.js",
+  "bin": { "behemoth-agent": "cli.js" },
+  "engines": { "node": ">=22" }
+}

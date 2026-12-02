@@ -1,0 +1,166 @@
+.pad {
+  padding: 20px;
+}
+
+.wrap {
+  padding: 16px;
+  display: grid;
+  gap: 14px;
+}
+
+/* --- Number tiles ------------------------------------------------------------ */
+.tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+  gap: 10px;
+}
+
+.tile {
+  display: grid;
+  gap: 2px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: var(--surface-2);
+  border: 1px solid var(--line);
+  min-width: 0;
+}
+
+.tileLabel {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+.tileValue {
+  font-size: 22px;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.01em;
+}
+
+.tileSub {
+  font-size: 12px;
+  color: var(--text-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.tone_warn {
+  border-color: rgba(217, 119, 6, 0.45);
+}
+.tone_warn .tileValue {
+  color: var(--warn);
+}
+.tone_bad {
+  border-color: rgba(220, 38, 38, 0.5);
+}
+.tone_bad .tileValue {
+  color: var(--danger);
+}
+
+/* --- Range bar (Live / 1 h … 90 d) --------------------------------------------- */
+.rangeRow {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.rangeBar {
+  display: flex;
+  width: min(460px, 100%);
+  height: 36px;
+  padding: 0 4px;
+  border-radius: 999px;
+  --gp-item-color: var(--text-muted);
+  --gp-accent: var(--brand-indigo);
+}
+
+:global([data-theme='dark']) .rangeBar {
+  --gp-accent: #ffffff;
+}
+
+.rangeBtn {
+  flex: 1;
+  border: 0;
+  background: transparent;
+  color: var(--gp-item-color);
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+/* --- Charts ------------------------------------------------------------------------ */
+.charts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 12px;
+}
+
+.wide {
+  grid-column: 1 / -1;
+}
+
+.card {
+  padding: 12px 14px 10px;
+  border-radius: 12px;
+  background: var(--surface-2);
+  border: 1px solid var(--line);
+  min-width: 0;
+}
+
+.cardTitle {
+  margin: 0 0 8px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+/* --- Disks ------------------------------------------------------------------------- */
+.disks {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 12px;
+}
+
+.diskHead {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 6px;
+  font-size: 13px;
+}
+
+.diskNums {
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-variant-numeric: tabular-nums;
+}
+
+.disk_warn .diskNums {
+  color: var(--warn);
+}
+
+.disk_bad .diskNums {
+  color: var(--danger);
+  font-weight: 600;
+}
+
+.bar {
+  width: 100%;
+  height: 10px;
+}
+
+.mono {
+  font-family: var(--mono);
+}
+
+.muted {
+  color: var(--text-muted);
+  font-size: 12px;
+}

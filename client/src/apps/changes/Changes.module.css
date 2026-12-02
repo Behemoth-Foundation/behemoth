@@ -1,0 +1,72 @@
+/*
+ * =============================================================================
+ * apps/changes/Changes.module.css — The Changes app
+ * =============================================================================
+ * Fixed frame (dialogs cover it wherever you scrolled) around a scrolling
+ * flex column that never shrinks (see apps/uptime/Uptime.module.css).
+ * =============================================================================
+ */
+
+.shell {
+  position: relative;
+  height: 100%;
+}
+.wrap {
+  height: 100%;
+  overflow: auto;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.wrap > * {
+  flex-shrink: 0;
+}
+
+.tabs {
+  min-width: 260px;
+}
+.tab {
+  padding: 6px 16px;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.banner {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  align-items: baseline;
+  padding: 10px 14px;
+  border-radius: 12px;
+  border: 1px solid var(--warn);
+  background: rgba(217, 119, 6, 0.12);
+  color: var(--text);
+}
+
+.src_app {
+  background: rgba(37, 99, 235, 0.14);
+  color: #2563eb;
+}
+.src_console {
+  background: rgba(79, 70, 229, 0.14);
+  color: var(--brand-indigo);
+}
+.src_deploy {
+  background: rgba(22, 163, 74, 0.14);
+  color: var(--ok);
+}
+.src_maintenance {
+  background: rgba(217, 119, 6, 0.14);
+  color: var(--warn);
+}
+:global([data-theme='dark']) .src_app {
+  color: #93c5fd;
+}
+:global([data-theme='dark']) .src_console {
+  color: #a5b4fc;
+}

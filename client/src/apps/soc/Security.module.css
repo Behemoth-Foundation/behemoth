@@ -1,0 +1,246 @@
+.pad {
+  padding: 20px;
+}
+
+.wrap {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.toolbar {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--line);
+  background: var(--surface-2);
+}
+
+.tabs {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  height: 40px;
+  padding: 0 4px;
+  border-radius: 999px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  --gp-item-color: var(--text-muted);
+  --gp-accent: var(--brand-indigo);
+}
+
+/* Dark mode (data-theme set by main.jsx: the Settings choice, or the device) */
+:global([data-theme='dark']) .tabs {
+  --gp-accent: #ffffff;
+}
+
+.tab {
+  flex: 1 0 auto;
+  padding: 0 12px;
+  border: 0;
+  background: transparent;
+  color: var(--gp-item-color);
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.body {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  padding: 16px;
+  display: grid;
+  align-content: start;
+  gap: 12px;
+}
+
+/* --- Summary cards ------------------------------------------------------------ */
+.cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+  gap: 10px;
+}
+
+.card {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  grid-template-areas: 'icon title' 'value value' 'detail detail';
+  align-items: center;
+  gap: 4px 8px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  border-left-width: 4px;
+  background: var(--surface-2);
+  text-align: left;
+  color: var(--text);
+  min-width: 0;
+}
+
+.card:hover {
+  background: var(--hover);
+}
+
+.cardIcon {
+  grid-area: icon;
+  display: grid;
+  color: var(--text-muted);
+}
+
+.cardTitle {
+  grid-area: title;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+.cardValue {
+  grid-area: value;
+  font-size: 20px;
+  letter-spacing: -0.01em;
+}
+
+.cardDetail {
+  grid-area: detail;
+  font-size: 12px;
+  color: var(--text-muted);
+  overflow-wrap: anywhere;
+}
+
+.tone_ok {
+  border-left-color: var(--ok);
+}
+.tone_ok .cardIcon {
+  color: var(--ok);
+}
+.tone_warn {
+  border-left-color: var(--warn);
+}
+.tone_warn .cardIcon,
+.tone_warn .cardValue {
+  color: var(--warn);
+}
+.tone_bad {
+  border-left-color: var(--danger);
+}
+.tone_bad .cardIcon,
+.tone_bad .cardValue {
+  color: var(--danger);
+}
+.tone_off {
+  border-left-color: var(--line);
+}
+
+.banner {
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 9px 12px;
+  border-radius: 10px;
+  background: rgba(217, 119, 6, 0.12);
+  color: var(--warn);
+  font-size: 13px;
+  font-weight: 500;
+}
+
+/* --- Tables ----------------------------------------------------------------------- */
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+
+.table th {
+  text-align: left;
+  padding: 7px 10px;
+  font-size: 12px;
+  color: var(--text-muted);
+  border-bottom: 1px solid var(--line);
+}
+
+.table td {
+  padding: 7px 10px;
+  border-bottom: 1px solid var(--line);
+  vertical-align: top;
+  overflow-wrap: anywhere;
+}
+
+.rowHigh {
+  background: rgba(220, 38, 38, 0.05);
+}
+
+.num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.mono {
+  font-family: var(--mono);
+  font-size: 12px;
+}
+
+.muted {
+  color: var(--text-muted);
+}
+
+.okText {
+  color: var(--ok);
+}
+
+.warnText {
+  color: var(--warn);
+  font-weight: 600;
+}
+
+.badText {
+  color: var(--danger);
+  font-weight: 600;
+}
+
+.badgeBad {
+  padding: 1px 8px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 700;
+  background: rgba(220, 38, 38, 0.14);
+  color: var(--danger);
+}
+
+.meta {
+  margin: 0;
+  font-size: 13px;
+  color: var(--text-muted);
+}
+
+.h3 {
+  margin: 6px 0 0;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+.note {
+  margin: 0;
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.unavailable {
+  margin: 0;
+  padding: 12px 14px;
+  border-radius: 12px;
+  border: 1px dashed var(--line);
+  color: var(--text-muted);
+  font-size: 13px;
+}
+
+.filter {
+  width: 100%;
+  max-width: 420px;
+  height: 36px;
+}

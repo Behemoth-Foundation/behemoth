@@ -1,0 +1,83 @@
+# CI — the same checks as `./behemoth.sh check`, on every push and pull request.
+# Not run here: the private-term scrub (its deny-list is local on purpose) and
+# the AI tests that pull multi-GB images (BEHEMOTH_TEST_SKIP_BIG_IMAGES).
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    services:
+      mongo:
+        image: mongo:9.0.4
+        ports: ['127.0.0.1:27099:27017']
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 26
+          cache: npm
+          cache-dependency-path: |
+            server/package-lock.json
+            client/package-lock.json
+
+      - uses: actions/setup-go@v6
+        with:
+          go-version-file: agent-go/go.mod
+          cache-dependency-path: agent-go/go.mod
+
+      - name: Install packages
+        run: |
+          (cd server && npm ci --no-fund --no-audit)
+          (cd client && npm ci --no-fund --no-audit)
+
+      - name: JavaScript parses
+        run: |
+          find server/src server/scripts files-helper ops-helper docker-helper agent packages scripts \
+            -name '*.js' -not -path '*/node_modules/*' -print0 | xargs -0 -n1 node --check
+
+      - name: Go agent (gofmt, vet for Linux + macOS, parity tests)
+        working-directory: agent-go
+        run: |
+          test -z "$(gofmt -l .)" || { gofmt -l .; exit 1; }
+          GOOS=linux go vet ./...
+          GOOS=darwin go vet ./...
+          go test -count=1 ./...
+
+      - name: Package tests
+        run: |
+          (cd packages/agent-node && node --test test/)
+          (cd packages/bhm-tools && node --test test/)
+
+      - name: Server tests
+        working-directory: server
+        env:
+          TEST_MONGODB_URI: mongodb://127.0.0.1:27099
+          BEHEMOTH_TEST_SKIP_BIG_IMAGES: '1'
+        run: test/run.sh
+
+      - name: Client builds
+        working-directory: client
+        run: npm run build
+
+      - name: npm audit (server, production packages)
+        working-directory: server
+        run: npm audit --omit=dev --audit-level=high
+
+      - name: shellcheck
+        run: |
+          shellcheck -S warning install.sh deploy.sh behemoth.sh scripts/check-clean.sh \
+            scripts/release.sh agent/install.sh agent-go/install.sh scripts/build-agent-go.sh

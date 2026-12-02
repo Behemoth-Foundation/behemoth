@@ -1,0 +1,204 @@
+/* The AI app (Phase 20). */
+.wrap {
+  padding: 16px 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  position: absolute;
+  inset: 0;
+  overflow: auto;
+}
+.col {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.meta {
+  color: var(--text-muted);
+  font-size: 13px;
+  margin: 0;
+}
+.empty {
+  color: var(--text-muted);
+  margin: 24px 0;
+  text-align: center;
+}
+.card {
+  border: 1px solid var(--line);
+  background: var(--surface-2);
+  border-radius: var(--radius);
+  padding: 12px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.models {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.model {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 4px 0;
+  border-top: 1px solid var(--line);
+}
+.tabs {
+  align-self: flex-start;
+}
+.tab {
+  padding: 6px 14px;
+  font-size: 13px;
+  white-space: nowrap;
+}
+.wrap {
+  height: 100%;
+  box-sizing: border-box;
+}
+
+/* ---- Chat (slice 2) ---- */
+.chat {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: 240px 1fr;
+  gap: 14px;
+}
+.side {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  overflow: auto;
+  min-height: 0;
+}
+.item {
+  display: flex;
+  align-items: stretch;
+  border-radius: var(--radius-sm);
+}
+.itemOn {
+  background: var(--selected);
+}
+.itemBtn {
+  flex: 1;
+  min-width: 0;
+  appearance: none;
+  border: 0;
+  background: none;
+  color: var(--text);
+  text-align: left;
+  padding: 7px 9px;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.itemTitle {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-size: 13px;
+}
+.itemDel {
+  appearance: none;
+  border: 0;
+  background: none;
+  color: var(--text-muted);
+  cursor: pointer;
+  padding: 0 8px;
+  opacity: 0.6;
+}
+.itemDel:hover {
+  opacity: 1;
+}
+.main {
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+.convo {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.convoHead {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.messages {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding-right: 4px;
+}
+.msg {
+  max-width: 85%;
+  padding: 9px 12px;
+  border-radius: var(--radius);
+  background: var(--surface-2);
+  border: 1px solid var(--line);
+  line-height: 1.45;
+  font-size: 14px;
+}
+.mine {
+  align-self: flex-end;
+  background: var(--selected);
+}
+.prose {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.code {
+  background: rgba(0, 0, 0, 0.25);
+  border-radius: var(--radius-sm);
+  padding: 8px 10px;
+  font: 12.5px var(--mono);
+  overflow: auto;
+  white-space: pre;
+  margin: 6px 0;
+}
+.notice {
+  margin: 6px 0 0;
+  font-size: 13px;
+  color: var(--warn);
+}
+.composer {
+  display: flex;
+  gap: 8px;
+  align-items: flex-end;
+}
+.box {
+  flex: 1;
+  resize: none;
+  font: 14px var(--font);
+}
+
+/* OpenClaw (slice 3): "Open OpenClaw" — a link (a new tab), styled as a button. */
+.linkBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: var(--radius);
+  border: 1px solid var(--line);
+  background: var(--surface-2);
+  color: inherit;
+  text-decoration: none;
+  font-weight: 600;
+  font-size: 0.9rem;
+}
+.linkBtn:hover {
+  border-color: currentColor;
+}
+.linkBtn[aria-disabled='true'] {
+  opacity: 0.5;
+  pointer-events: none;
+}

@@ -1,0 +1,152 @@
+/*
+ * =============================================================================
+ * behemoth-ui.css — The UI kit for Behemoth custom apps (.bhm, Phase 19)
+ * =============================================================================
+ * Served by Behemoth at /bhm/ui.css. Behemoth's own design tokens (the same
+ * colours, radius and fonts as its windows) and a few components, so a
+ * custom app looks native. Light / dark follow <html data-theme>, which
+ * bhm-sdk.js keeps in step with Behemoth (permission "theme").
+ *
+ *   .bhm-btn (.primary .danger .small)   .bhm-field (input / select / textarea)
+ *   .bhm-card   .bhm-row   .bhm-stack   .bhm-muted   .bhm-mono
+ *   .bhm-pill (.ok .warn .bad)   .bhm-table   .bhm-tabs > button[aria-selected]
+ *   .bhm-dialog (inside .bhm-dialog-wrap)   .bhm-notice (.warn .bad)
+ * =============================================================================
+ */
+:root {
+  --bhm-font: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  --bhm-mono: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+  --bhm-text: #111827;
+  --bhm-muted: #5b6475;
+  --bhm-bg: #ffffff;
+  --bhm-surface: #f4f5fb;
+  --bhm-line: rgba(17, 24, 39, 0.09);
+  --bhm-hover: rgba(79, 70, 229, 0.08);
+  --bhm-accent: #4f46e5;
+  --bhm-accent-2: #6366f1;
+  --bhm-ok: #16a34a;
+  --bhm-warn: #d97706;
+  --bhm-bad: #dc2626;
+  --bhm-radius: 14px;
+  --bhm-radius-sm: 8px;
+  --bhm-gap: 12px;
+  color-scheme: light;
+}
+:root[data-theme='dark'] {
+  --bhm-text: #e8eaf3;
+  --bhm-muted: #9aa3b8;
+  --bhm-bg: #161a2c;
+  --bhm-surface: #121628;
+  --bhm-line: rgba(255, 255, 255, 0.08);
+  --bhm-hover: rgba(129, 140, 248, 0.1);
+  --bhm-accent: #818cf8;
+  --bhm-accent-2: #6366f1;
+  color-scheme: dark;
+}
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+html,
+body {
+  margin: 0;
+  background: var(--bhm-bg);
+  color: var(--bhm-text);
+  font: 14px/1.45 var(--bhm-font);
+}
+body {
+  padding: 16px 18px;
+}
+h1,
+h2,
+h3 {
+  margin: 0 0 8px;
+  line-height: 1.2;
+}
+h1 { font-size: 22px; }
+h2 { font-size: 18px; }
+h3 { font-size: 15px; }
+a { color: var(--bhm-accent); }
+.bhm-muted { color: var(--bhm-muted); font-size: 13px; }
+.bhm-mono { font-family: var(--bhm-mono); font-size: 12.5px; }
+.bhm-row { display: flex; align-items: center; gap: var(--bhm-gap); flex-wrap: wrap; }
+.bhm-stack { display: flex; flex-direction: column; gap: var(--bhm-gap); }
+.bhm-spacer { flex: 1; }
+
+.bhm-btn {
+  appearance: none;
+  border: 1px solid var(--bhm-line);
+  background: var(--bhm-surface);
+  color: var(--bhm-text);
+  font: 600 13px var(--bhm-font);
+  padding: 8px 14px;
+  border-radius: 999px;
+  cursor: pointer;
+}
+.bhm-btn:hover { background: var(--bhm-hover); }
+.bhm-btn:disabled { opacity: 0.5; cursor: default; }
+.bhm-btn.primary { background: linear-gradient(180deg, var(--bhm-accent-2), var(--bhm-accent)); border-color: transparent; color: #fff; }
+.bhm-btn.danger { background: var(--bhm-bad); border-color: transparent; color: #fff; }
+.bhm-btn.small { padding: 5px 10px; font-size: 12px; }
+
+.bhm-field,
+.bhm-field input,
+.bhm-field select,
+.bhm-field textarea,
+input.bhm-field,
+select.bhm-field,
+textarea.bhm-field {
+  font: 14px var(--bhm-font);
+  color: var(--bhm-text);
+}
+label.bhm-field { display: flex; flex-direction: column; gap: 4px; font-size: 12.5px; color: var(--bhm-muted); }
+.bhm-field input,
+.bhm-field select,
+.bhm-field textarea,
+input.bhm-field,
+select.bhm-field,
+textarea.bhm-field {
+  background: var(--bhm-surface);
+  border: 1px solid var(--bhm-line);
+  border-radius: var(--bhm-radius-sm);
+  padding: 8px 10px;
+  outline: none;
+}
+.bhm-field input:focus,
+.bhm-field select:focus,
+.bhm-field textarea:focus,
+input.bhm-field:focus,
+select.bhm-field:focus,
+textarea.bhm-field:focus {
+  border-color: var(--bhm-accent);
+  box-shadow: 0 0 0 3px var(--bhm-hover);
+}
+
+.bhm-card {
+  background: var(--bhm-surface);
+  border: 1px solid var(--bhm-line);
+  border-radius: var(--bhm-radius);
+  padding: 14px 16px;
+}
+
+.bhm-pill { display: inline-block; padding: 2px 9px; border-radius: 999px; font-size: 12px; font-weight: 600; background: var(--bhm-hover); color: var(--bhm-accent); }
+.bhm-pill.ok { background: color-mix(in srgb, var(--bhm-ok) 15%, transparent); color: var(--bhm-ok); }
+.bhm-pill.warn { background: color-mix(in srgb, var(--bhm-warn) 15%, transparent); color: var(--bhm-warn); }
+.bhm-pill.bad { background: color-mix(in srgb, var(--bhm-bad) 15%, transparent); color: var(--bhm-bad); }
+
+.bhm-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+.bhm-table th { text-align: left; font-weight: 600; color: var(--bhm-muted); padding: 6px 10px; border-bottom: 1px solid var(--bhm-line); }
+.bhm-table td { padding: 8px 10px; border-bottom: 1px solid var(--bhm-line); }
+.bhm-table tr:hover td { background: var(--bhm-hover); }
+
+.bhm-tabs { display: inline-flex; gap: 4px; padding: 4px; background: var(--bhm-surface); border: 1px solid var(--bhm-line); border-radius: 999px; }
+.bhm-tabs > button { appearance: none; border: 0; background: none; color: var(--bhm-muted); font: 600 13px var(--bhm-font); padding: 6px 14px; border-radius: 999px; cursor: pointer; }
+.bhm-tabs > button[aria-selected='true'] { background: var(--bhm-bg); color: var(--bhm-accent); box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12); }
+
+.bhm-notice { padding: 10px 14px; border-radius: var(--bhm-radius-sm); background: var(--bhm-hover); border: 1px solid var(--bhm-line); }
+.bhm-notice.warn { background: color-mix(in srgb, var(--bhm-warn) 12%, transparent); }
+.bhm-notice.bad { background: color-mix(in srgb, var(--bhm-bad) 12%, transparent); color: var(--bhm-bad); }
+
+.bhm-dialog-wrap { position: fixed; inset: 0; display: grid; place-items: center; background: rgba(8, 10, 40, 0.45); }
+.bhm-dialog { width: min(460px, calc(100% - 32px)); background: var(--bhm-bg); border: 1px solid var(--bhm-line); border-radius: var(--bhm-radius); padding: 18px 20px; box-shadow: 0 24px 60px rgba(8, 10, 40, 0.35); }

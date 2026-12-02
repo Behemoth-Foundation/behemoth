@@ -1,0 +1,54 @@
+# =============================================================================
+# Behemoth — the app itself (systemd unit TEMPLATE)
+# =============================================================================
+# deploy.sh fills in __NODE__ and installs this as
+#   /etc/systemd/system/behemoth.service
+# Edit THIS file, not the installed copy — the next deploy overwrites it.
+#
+# Runs as the unprivileged "behemoth" user from the CURRENT release
+# (/opt/behemoth/current → /opt/behemoth/releases/<id>, root-owned, read-only
+# to Behemoth). Everything it writes lives elsewhere:
+#   /var/lib/behemoth/behemoth.env   its settings (BEHEMOTH_ENV_FILE)
+#   /var/lib/behemoth/data           backups, uploads, Recycle Bin (server/data)
+#   /var/log/behemoth                its audit log (server/logs)
+#
+# Restart=always + KillMode=process: the Env Manager's watchdog
+# (services/envWatchdog.js) restarts Behemoth after a change to its own .env
+# by stopping the main process — systemd starts it again, and the watchdog
+# (same cgroup) survives to roll back if the new settings don't come up.
+#
+#   systemctl status behemoth        journalctl -u behemoth -f
+# =============================================================================
+
+[Unit]
+Description=Behemoth (server console)
+After=network-online.target mongod.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=behemoth
+Group=behemoth
+WorkingDirectory=/opt/behemoth/current/server
+Environment=NODE_ENV=production
+Environment=BEHEMOTH_ENV_FILE=/var/lib/behemoth/behemoth.env
+ExecStart=__NODE__ /opt/behemoth/current/server/src/server.js
+Restart=always
+RestartSec=2
+KillMode=process
+TimeoutStopSec=15
+
+# Hardening — Behemoth runs as an ordinary user; the root work goes through
+# the two helpers (behemoth-files, behemoth-ops) and a narrow sudoers file.
+# NOT NoNewPrivileges / ProtectSystem: those would block that sudo.
+PrivateTmp=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+ProtectClock=yes
+LockPersonality=yes
+RestrictRealtime=yes
+SystemCallArchitectures=native
+
+[Install]
+WantedBy=multi-user.target

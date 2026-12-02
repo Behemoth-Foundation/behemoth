@@ -1,0 +1,315 @@
+/*
+ * =============================================================================
+ * global.css — Behemoth design tokens (brand + glass)
+ * =============================================================================
+ * Logo: assets/Behemoth-Logo.png (web copies in client/src/img + client/public). Windows and
+ * the taskbar are frosted glass (backdrop-filter) over the desktop wallpaper.
+ * Light / dark: <html data-theme="light|dark">, set by main.jsx from the
+ * Settings app (Appearance) or, on "System", the device.
+ * =============================================================================
+ */
+
+:root {
+  --brand-violet: #6366f1;
+  --brand-indigo: #4f46e5;
+  --brand-blue: #1e3a8a;
+  --brand-cyan: #22d3ee;
+  --brand-gradient: linear-gradient(180deg, #5b5ff2 0%, #4338ca 48%, #1e3a8a 100%);
+
+  --font: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  --mono: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+
+  --text: #111827;
+  --text-muted: #5b6475;
+  --text-on-desktop: #ffffff;
+
+  --surface: #ffffff;
+  --surface-2: #f4f5fb; /* sidebars inside windows */
+  --line: rgba(17, 24, 39, 0.09);
+  --hover: rgba(79, 70, 229, 0.08);
+  --selected: rgba(79, 70, 229, 0.14);
+
+  --glass-bg: rgba(255, 255, 255, 0.72);
+  --glass-bg-strong: rgba(255, 255, 255, 0.9);
+  --glass-blur: blur(22px) saturate(170%);
+  --glass-border: rgba(255, 255, 255, 0.65);
+  --glass-edge: rgba(30, 27, 75, 0.12);
+  --glass-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.85);
+
+  --ok: #16a34a;
+  --warn: #d97706;
+  --danger: #dc2626;
+  --info: var(--brand-indigo);
+
+  --radius: 14px;
+  --radius-sm: 8px;
+  --shadow-window: 0 24px 60px rgba(8, 10, 40, 0.35), 0 4px 14px rgba(8, 10, 40, 0.18);
+  --shadow-soft: 0 6px 20px rgba(8, 10, 40, 0.18);
+
+  --taskbar-h: 58px;
+  color-scheme: light;
+}
+
+/* Dark mode (data-theme set by main.jsx: the Settings choice, or the device) */
+:root[data-theme='dark'] {
+  --text: #e8eaf3;
+  --text-muted: #9aa3b8;
+  --surface: #161a2c;
+  --surface-2: #121628;
+  --line: rgba(255, 255, 255, 0.08);
+  --hover: rgba(129, 140, 248, 0.1);
+  --selected: rgba(129, 140, 248, 0.2);
+  --glass-bg: rgba(24, 28, 48, 0.72);
+  --glass-bg-strong: rgba(20, 24, 42, 0.92);
+  --glass-border: rgba(255, 255, 255, 0.1);
+  --glass-edge: rgba(0, 0, 0, 0.45);
+  --glass-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.07);
+  color-scheme: dark;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+  margin: 0;
+}
+
+body {
+  font-family: var(--font);
+  font-size: 14px;
+  color: var(--text);
+  background: #0b0d24; /* behind the wallpaper while it loads */
+  -webkit-font-smoothing: antialiased;
+  overflow: hidden; /* the desktop never scrolls; windows scroll inside */
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+:focus-visible {
+  outline: 2px solid var(--brand-cyan);
+  outline-offset: 2px;
+}
+
+/* Shared form + button look (windows, login, dialogs). */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 36px;
+  padding: 0 16px;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  font-weight: 600;
+  background: var(--brand-indigo);
+  color: #fff;
+  transition: filter 0.15s, transform 0.1s;
+}
+.btn:hover {
+  filter: brightness(1.08);
+}
+.btn:active {
+  transform: scale(0.98);
+}
+.btn:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+.btn-ghost {
+  background: transparent;
+  color: var(--text);
+  border-color: var(--line);
+}
+.btn-danger {
+  background: var(--danger);
+}
+
+.field {
+  display: grid;
+  gap: 6px;
+}
+.field label {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+.input {
+  height: 40px;
+  padding: 0 12px;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  outline: none;
+}
+.input:focus {
+  border-color: var(--brand-indigo);
+  box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.18);
+}
+
+.error-text {
+  color: var(--danger);
+  font-size: 13px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* Small / icon / link buttons (their Glassparency groups draw the glass; this
+   is the look wherever the glass can't run). components/GlassButton.jsx */
+.btn-small {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 30px;
+  padding: 0 12px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.btn-icon {
+  display: inline-grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border-radius: 50%;
+  border: 1px solid var(--line);
+  background: var(--surface);
+}
+.btn-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 30px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 999px;
+  background: none;
+  color: var(--text-muted);
+  font-size: 13px;
+}
+.btn {
+  border-radius: 999px; /* capsule, like the glass */
+}
+
+/* Glassparency text field: the capsule fills the space a plain input did. */
+.glass-field {
+  width: 100%;
+  min-height: 40px;
+}
+
+/* components/GlassSelect.jsx — the capsule (glass on the wrapper; this
+   border/background is the look where the glass can't run). */
+.glass-select {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  min-height: 36px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+}
+.glass-select select {
+  appearance: none;
+  -webkit-appearance: none;
+  width: 100%;
+  height: 100%;
+  min-height: 36px;
+  padding: 0 34px 0 14px;
+  border: 0;
+  border-radius: inherit;
+  background: transparent;
+  outline: none;
+  cursor: pointer;
+}
+.glass-select select:focus-visible {
+  box-shadow: 0 0 0 2px var(--brand-cyan);
+}
+.glass-select-chevron {
+  position: absolute;
+  right: 12px;
+  pointer-events: none;
+  color: var(--text-muted);
+}
+
+/* The input INSIDE a Glassparency text field: no ring of its own — the glass
+   capsule shows focus itself (its "textFieldFocus" look). Without this the
+   global :focus-visible ring drew a teal rectangle inside the capsule. */
+.glass-field input,
+.glass-field input:focus,
+.glass-field input:focus-visible {
+  outline: none;
+  box-shadow: none;
+}
+
+/* Disabled buttons look disabled (the glass keeps drawing, so dim the whole
+   button — text, icon and glass). */
+.btn:disabled,
+.btn-small:disabled,
+.btn-icon:disabled,
+.btn-link:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+/* Search boxes: hide the browser's own clear (×) button — the Glassparency
+   text field has its own glass one (clearable), and two looked broken. */
+input[type='search']::-webkit-search-cancel-button,
+input[type='search']::-webkit-search-decoration {
+  -webkit-appearance: none;
+  appearance: none;
+  display: none;
+}
+
+/* Glass corners never go square. Glassparency's CSS ("live") glass draws on a
+   ::before whose corner is `var(--glass-live-radius, inherit)`, and it MEASURES
+   that radius from the control's on-screen box. Measured while a window was
+   animating (scaled down to 8–12 %) or minimized (display: none → 1 × 1 px), an
+   18 px traffic light got a ~1 px radius (a rounded square) and tabs / buttons
+   got hard square corners — and kept them until something resized them.
+   Every glass control here already has its real shape as its own CSS
+   border-radius (capsule / circle / its group radius — checked against the
+   library's correct measurements), so drop the measured value and let the
+   ::before inherit that instead: right at any scale, hidden or not. An
+   !important stylesheet value beats the library's inline (non-important) one.
+   (desktop/Window.jsx also re-measures a window's glass after its animations,
+   for the refraction filter, which is sized the same way.) */
+[data-glass-live] {
+  --glass-live-radius: initial !important;
+}
+
+/* Glassparency 1.3.6 gives every horizontal GlassTabBar z-index: 50 (to sit
+   above its new window-fixed "top" canvas). Behemoth keeps its tab bars on
+   the "float" layer (glass.config.js TAB_BAR_GLASS), so they don't need it —
+   and with it they poked through the in-window slide-overs and dialogs
+   (z-index 20 / 30, e.g. Security's IP details). Back to the 1.3.5 stacking.
+   (Beats the library's zero-specificity :where() rule.) */
+[data-gp-lensbar='horizontal'] {
+  z-index: auto;
+}

@@ -1,0 +1,46 @@
+<!doctype html>
+<!--
+  scripts/tutorial/terminal.html — A terminal window for the tutorial videos.
+  The recorder drives it (window.term): type(text) types a command after the
+  prompt; out(lines) prints lines (ANSI colours already turned into spans by
+  the recorder). It replays what install.sh REALLY printed on the demo server.
+-->
+<html>
+<head>
+<meta charset="utf-8">
+<title>Terminal</title>
+<style>
+  html, body { margin: 0; height: 100%; background: radial-gradient(circle at 25% 15%, #1d3b56, #070b12 70%); font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
+  .win { position: absolute; left: 70px; right: 70px; top: 34px; bottom: 150px; background: #0d1117; border-radius: 12px; box-shadow: 0 30px 80px rgba(0, 0, 0, .55); overflow: hidden; display: flex; flex-direction: column; border: 1px solid #2a3340; }
+  .bar { height: 34px; background: #1b222c; display: flex; align-items: center; padding: 0 14px; gap: 8px; color: #aab4c0; font-size: 13px; }
+  .dot { width: 12px; height: 12px; border-radius: 50%; }
+  .bar .t { flex: 1; text-align: center; margin-right: 52px; }
+  #screen { flex: 1; padding: 16px 20px; overflow: hidden; font: 16px/1.42 "SF Mono", Menlo, Consolas, monospace; color: #d8dee9; white-space: pre; display: flex; flex-direction: column; justify-content: flex-end; }
+  .p { color: #7ee787; } .h { color: #79c0ff; } .cur { display: inline-block; width: 9px; height: 18px; background: #d8dee9; vertical-align: -3px; animation: b 1s steps(1) infinite; }
+  @keyframes b { 50% { opacity: 0; } }
+  .qr { line-height: 1.0; font-size: 11px; letter-spacing: 0; color: #fff; }
+</style>
+</head>
+<body>
+<div class="win"><div class="bar"><span class="dot" style="background:#ff5f57"></span><span class="dot" style="background:#febc2e"></span><span class="dot" style="background:#28c840"></span><span class="t" id="title">Terminal</span></div><div id="screen"></div></div>
+<script>
+  const screen = document.getElementById('screen');
+  const MAX = 400;
+  let line = null;
+  const newLine = (html = '') => { line = document.createElement('div'); line.innerHTML = html || '&#8203;'; screen.appendChild(line); while (screen.children.length > MAX) screen.firstChild.remove(); return line; };
+  window.term = {
+    title(t) { document.getElementById('title').textContent = t; },
+    prompt(html) { newLine(html); line.insertAdjacentHTML('beforeend', '<span class="cur"></span>'); },
+    async type(text, ms = 60) {
+      const cur = line.querySelector('.cur');
+      for (const ch of text) { cur.insertAdjacentText('beforebegin', ch); await new Promise((r) => setTimeout(r, ms)); }
+      cur.remove();
+    },
+    async out(lines, ms = 25, cls = '') {
+      for (const l of lines) { newLine(l); if (cls) line.className = cls; if (ms) await new Promise((r) => setTimeout(r, ms)); }
+    },
+    clear() { screen.innerHTML = ''; },
+  };
+</script>
+</body>
+</html>

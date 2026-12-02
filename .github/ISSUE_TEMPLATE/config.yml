@@ -1,0 +1,3 @@
+# Security flaws: GitHub adds "Report a vulnerability" here once private
+# vulnerability reporting is on (see SECURITY.md) — never a public issue.
+blank_issues_enabled: false

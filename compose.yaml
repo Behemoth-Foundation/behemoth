@@ -1,0 +1,116 @@
+# =============================================================================
+# compose.yaml — Behemoth in Docker (MongoDB + Behemoth + Caddy for HTTPS)
+# =============================================================================
+# Huge in capability, light in footprint.
+#
+#   1. cp docker/.env.example .env      and fill in MONGO_PASSWORD (+ domain)
+#   2. docker compose up -d --build
+#   3. docker compose exec behemoth node server/scripts/create-admin.js admin
+#      → prints a temporary password; open https://<BEHEMOTH_DOMAIN>
+#
+# Only Caddy is reachable from outside (80/443). MongoDB and Behemoth talk on
+# a private network; MongoDB requires a password; data lives in named volumes.
+# In a container Behemoth hides the host-only apps (services, updates,
+# reboot, the server firewall).
+# =============================================================================
+name: behemoth
+
+services:
+  mongo:
+    image: mongo:9.0.4
+    restart: unless-stopped
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: behemoth
+      MONGO_INITDB_ROOT_PASSWORD: ${MONGO_PASSWORD:?set MONGO_PASSWORD in .env (docker/.env.example)}
+    volumes:
+      - mongo-data:/data/db
+    networks: [internal]
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.runCommand({ ping: 1 }).ok"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  behemoth:
+    build: .
+    image: behemoth:local
+    restart: unless-stopped
+    depends_on:
+      mongo:
+        condition: service_healthy
+    environment:
+      BEHEMOTH_MONGODB_URI: mongodb://behemoth:${MONGO_PASSWORD}@mongo:27017/behemoth?authSource=admin
+      # The private Docker network counts as a "private link" (no TLS needed
+      # between these two containers — nothing leaves the machine).
+      BEHEMOTH_MONGODB_ALLOW_INSECURE: "true"
+      BEHEMOTH_ORIGIN: https://${BEHEMOTH_DOMAIN:-localhost}
+      VULN_SCAN_URLS: https://${BEHEMOTH_DOMAIN:-localhost}
+      # Phase 17: the public status pages' static files (in the www volume Caddy reads).
+      BEHEMOTH_STATUS_DIR: /srv/www/status
+    volumes:
+      - behemoth-data:/data
+      # Phase 16 hosting: site blocks for Caddy, its admin socket, static sites,
+      # and the main Caddyfile (sent with each reload).
+      - caddy-sites:/caddy/sites
+      - caddy-admin:/run/caddy-admin
+      - www:/srv/www
+      - ./docker/Caddyfile:/caddy/Caddyfile:ro
+    networks: [internal, web]
+
+  caddy:
+    image: caddy:2.11
+    restart: unless-stopped
+    depends_on: [behemoth]
+    ports:
+      - "80:80"
+      - "443:443"
+    environment:
+      BEHEMOTH_DOMAIN: ${BEHEMOTH_DOMAIN:-localhost}
+    volumes:
+      - ./docker/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+      - caddy-config:/config
+      - caddy-sites:/etc/caddy/sites:ro
+      - caddy-admin:/run/caddy-admin
+      - www:/srv/www:ro
+    # Sites served from apps on this machine (outside Docker): host.docker.internal:<port>.
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    networks: [web]
+
+  # Phase 17 — the status pages' Cloudflare tunnel (optional; reaches ONLY
+  # Caddy's status listener :8099, never Behemoth). Pinned image.
+  #   named:  TUNNEL_TOKEN=… in .env → docker compose --profile tunnel up -d
+  #           (in Cloudflare: public hostname → http://caddy:8099)
+  #   quick:  docker compose --profile quick-tunnel up -d
+  #           (the address: docker compose logs quick-tunnel | grep trycloudflare)
+  tunnel:
+    image: cloudflare/cloudflared:2026.10.7@sha256:4955524aeaa379e154023d5a027c250f7b35041a2e7e950cf13f144bc9b9c5ba
+    profiles: [tunnel]
+    restart: unless-stopped
+    command: ["tunnel", "--no-autoupdate", "run"]
+    environment:
+      TUNNEL_TOKEN: ${TUNNEL_TOKEN:-}
+    depends_on: [caddy]
+    networks: [web]
+  quick-tunnel:
+    image: cloudflare/cloudflared:2026.10.7@sha256:4955524aeaa379e154023d5a027c250f7b35041a2e7e950cf13f144bc9b9c5ba
+    profiles: [quick-tunnel]
+    restart: unless-stopped
+    command: ["tunnel", "--no-autoupdate", "--url", "http://caddy:8099"]
+    depends_on: [caddy]
+    networks: [web]
+
+networks:
+  internal:
+    internal: true # no way out to the internet from MongoDB
+  web: {}
+
+volumes:
+  mongo-data:
+  behemoth-data:
+  caddy-data:
+  caddy-config:
+  caddy-sites: # Behemoth → Caddy: generated site blocks (+ pasted origin certificates)
+  caddy-admin: # Caddy's admin socket (Behemoth + Caddy only)
+  www: # static sites' files (Files app → /srv/www)

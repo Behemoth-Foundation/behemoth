@@ -1,0 +1,11 @@
+{
+  "name": "@behemoth/agent-node",
+  "version": "0.1.0",
+  "description": "Connect a Node.js app to Behemoth: ECS security log, SOC block list, honeypot, signed maintenance webhooks. No dependencies.",
+  "private": true,
+  "license": "AGPL-3.0-only",
+  "main": "index.js",
+  "files": ["index.js", "lib/", "README.md"],
+  "engines": { "node": ">=20" },
+  "scripts": { "test": "node --test test/" }
+}

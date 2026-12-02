@@ -1,0 +1,57 @@
+# =============================================================================
+# Behemoth — root ops helper (systemd unit TEMPLATE)
+# =============================================================================
+# deploy/deploy.sh fills in __NODE__ and installs this as
+#   /etc/systemd/system/behemoth-ops.service
+# Edit THIS file, not the installed copy.
+#
+# The helper (ops-helper/helper.js, copied to the root-owned
+# /opt/behemoth-ops on every deploy) does a FIXED list of root actions for
+# Behemoth's Deploy center and Jobs apps: run deploy.sh, Ubuntu updates,
+# reboot / cancel, run a scheduled job now. Every one needs a code from the
+# "Behemoth server actions" authenticator entry, whose secret only root can read
+# (/etc/behemoth/ops-totp). Reachable ONLY through the Unix socket
+# /run/behemoth-ops/ops.sock (0660, group = Behemoth's group) — its
+# own folder: systemd deletes a unit's RuntimeDirectory when it stops, so
+# sharing the file helper's /run/behemoth would break one another.
+#
+# Long jobs run as their own transient units (systemd-run), so they're NOT
+# limited by the hardening below and survive Behemoth restarting.
+# No network for the helper itself (it only talks to systemd over local
+# sockets).
+#
+#   systemctl status behemoth-ops      journalctl -u behemoth-ops
+#   journalctl -u 'behemoth-deploy-*'          (a deploy's output)
+# =============================================================================
+
+[Unit]
+Description=Behemoth ops helper (Deploy center / Jobs, root, Unix socket only)
+After=local-fs.target
+
+[Service]
+Type=simple
+User=root
+EnvironmentFile=/etc/behemoth/ops-helper.env
+ExecStart=__NODE__ /opt/behemoth-ops/helper.js
+Restart=on-failure
+RestartSec=3
+
+RuntimeDirectory=behemoth-ops
+RuntimeDirectoryMode=0755
+
+PrivateNetwork=yes
+RestrictAddressFamilies=AF_UNIX
+NoNewPrivileges=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectKernelLogs=yes
+ProtectControlGroups=yes
+ProtectClock=yes
+ProtectHostname=yes
+LockPersonality=yes
+RestrictRealtime=yes
+RestrictNamespaces=yes
+SystemCallArchitectures=native
+
+[Install]
+WantedBy=multi-user.target

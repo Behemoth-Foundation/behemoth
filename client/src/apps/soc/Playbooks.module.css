@@ -1,0 +1,298 @@
+/*
+ * =============================================================================
+ * apps/soc/Playbooks.module.css — Playbooks tab, the Markdown editor /
+ * viewer, and the playbook checklists on incidents
+ * =============================================================================
+ * Uses Behemoth's colour tokens (--text, --line, --surface…), so light /
+ * dark mode follow the Settings app. .doc styles the Tiptap content
+ * (ProseMirror) — those elements aren't ours, hence :global().
+ * =============================================================================
+ */
+
+/* --- Tab layout: list on the left, the playbook on the right ----------------- */
+.layout {
+  display: grid;
+  grid-template-columns: minmax(220px, 280px) 1fr;
+  gap: 12px;
+  align-items: start;
+  min-height: min-content;
+}
+@media (max-width: 720px) {
+  .layout {
+    grid-template-columns: 1fr;
+  }
+}
+
+.list {
+  display: grid;
+  gap: 6px;
+  align-content: start;
+}
+.item {
+  display: grid;
+  gap: 2px;
+  text-align: left;
+  padding: 10px 12px;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  background: var(--surface-2);
+  color: var(--text);
+  cursor: pointer;
+}
+.item:hover {
+  background: var(--hover);
+}
+.itemOn {
+  border-color: var(--brand-indigo);
+  box-shadow: 0 0 0 1px var(--brand-indigo) inset;
+}
+.itemTitle {
+  font-weight: 600;
+}
+.itemMeta {
+  font-size: 12px;
+  color: var(--text-muted);
+}
+.off {
+  opacity: 0.55;
+}
+
+.main {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+}
+
+.rules {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+  gap: 2px 12px;
+  max-height: 220px;
+  overflow: auto;
+  padding: 6px 8px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+}
+
+/* --- Editor --------------------------------------------------------------------- */
+.editor {
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  overflow: hidden;
+  background: var(--surface);
+}
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px;
+  padding: 6px;
+  border-bottom: 1px solid var(--line);
+  background: var(--surface-2);
+}
+.tb {
+  min-width: 30px;
+  height: 30px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--text);
+  font-size: 13px;
+  cursor: pointer;
+}
+.tb:hover:not(:disabled) {
+  background: var(--hover);
+}
+.tb:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+.tbOn {
+  background: rgba(79, 70, 229, 0.16);
+  color: var(--brand-indigo);
+}
+:global([data-theme='dark']) .tbOn {
+  color: #a5b4fc;
+}
+.tbSep {
+  width: 1px;
+  height: 20px;
+  margin: 0 4px;
+  background: var(--line);
+}
+.tbSelect {
+  height: 30px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--text);
+  padding: 0 6px;
+}
+.spacer {
+  flex: 1;
+}
+.source {
+  display: block;
+  width: 100%;
+  min-height: 360px;
+  border: 0;
+  padding: 14px 16px;
+  resize: vertical;
+  background: var(--surface);
+  color: var(--text);
+  font: 13px/1.55 ui-monospace, SFMono-Regular, Menlo, monospace;
+  outline: none;
+}
+
+/* --- The rendered playbook (read-only and editing) ------------------------------ */
+.doc :global(.ProseMirror) {
+  outline: none;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+.editing :global(.ProseMirror) {
+  min-height: 360px;
+  padding: 14px 16px;
+}
+.doc :global(.ProseMirror > :first-child) {
+  margin-top: 0;
+}
+.doc :global(h1) {
+  font-size: 22px;
+  margin: 18px 0 8px;
+}
+.doc :global(h2) {
+  font-size: 18px;
+  margin: 16px 0 6px;
+}
+.doc :global(h3) {
+  font-size: 15px;
+  margin: 14px 0 4px;
+}
+.doc :global(p) {
+  margin: 6px 0;
+}
+.doc :global(ul),
+.doc :global(ol) {
+  padding-left: 22px;
+  margin: 6px 0;
+}
+.doc :global(ul[data-type='taskList']) {
+  list-style: none;
+  padding-left: 2px;
+}
+.doc :global(ul[data-type='taskList'] li) {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+}
+.doc :global(ul[data-type='taskList'] li > label) {
+  flex: none;
+  margin-top: 3px;
+}
+.doc :global(ul[data-type='taskList'] li > div) {
+  flex: 1;
+  min-width: 0;
+}
+.doc :global(ul[data-type='taskList'] li > div > p) {
+  margin: 0;
+}
+.doc :global(blockquote) {
+  margin: 8px 0;
+  padding: 4px 12px;
+  border-left: 3px solid var(--brand-indigo);
+  color: var(--text-muted);
+}
+.doc :global(code) {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.92em;
+  padding: 1px 5px;
+  border-radius: 5px;
+  background: var(--line);
+}
+.doc :global(pre) {
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: rgba(15, 18, 35, 0.85);
+  color: #e5e7eb;
+  overflow-x: auto;
+}
+.doc :global(pre code) {
+  background: none;
+  padding: 0;
+  color: inherit;
+}
+.doc :global(hr) {
+  border: 0;
+  border-top: 1px solid var(--line);
+  margin: 14px 0;
+}
+.doc :global(a) {
+  color: var(--brand-indigo);
+}
+:global([data-theme='dark']) .doc :global(a) {
+  color: #a5b4fc;
+}
+.doc :global(table) {
+  border-collapse: collapse;
+  margin: 8px 0;
+  width: 100%;
+}
+.doc :global(th),
+.doc :global(td) {
+  border: 1px solid var(--line);
+  padding: 6px 8px;
+  vertical-align: top;
+  text-align: left;
+}
+.doc :global(th) {
+  background: var(--surface-2);
+}
+.doc :global(p.is-editor-empty:first-child::before) {
+  content: attr(data-placeholder);
+  float: left;
+  height: 0;
+  pointer-events: none;
+  color: var(--text-muted);
+}
+
+/* --- Checklists on incidents ------------------------------------------------------ */
+.progress {
+  height: 6px;
+  border-radius: 999px;
+  background: var(--line);
+  overflow: hidden;
+}
+.progress > span {
+  display: block;
+  height: 100%;
+  background: var(--ok);
+}
+.steps {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 2px;
+}
+.step {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+  padding: 4px 6px;
+  border-radius: 8px;
+}
+.step:hover {
+  background: var(--hover);
+}
+.stepDone .stepText {
+  text-decoration: line-through;
+  color: var(--text-muted);
+}
+.stepBy {
+  margin-left: auto;
+  font-size: 11px;
+  color: var(--text-muted);
+  white-space: nowrap;
+}

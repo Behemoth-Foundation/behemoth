@@ -1,0 +1,305 @@
+.pad {
+  padding: 20px;
+}
+
+.wrap {
+  position: relative;
+  height: 100%;
+  display: flex;
+  min-height: 0;
+}
+
+/* --- Sources sidebar (same look as the Environment Manager's) ----------------- */
+.sidebar {
+  flex: 0 0 210px;
+  overflow-y: auto;
+  border-right: 1px solid var(--line);
+  background: var(--surface-2);
+  padding: 10px;
+}
+
+.sitePicker {
+  width: 100%;
+  margin-bottom: 8px;
+}
+
+.sourceSelect {
+  display: none;
+  width: 100%;
+}
+
+.sourceList {
+  display: grid;
+  gap: 2px;
+  padding: 6px;
+  border-radius: 16px;
+  --gp-item-color: var(--text);
+  --gp-accent: #3730a3;
+}
+
+/* Dark mode (data-theme set by main.jsx: the Settings choice, or the device) */
+:global([data-theme='dark']) .sourceList {
+  --gp-accent: #ffffff;
+}
+
+.groupName {
+  padding: 10px 12px 2px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.groupName:first-child {
+  padding-top: 4px;
+}
+
+.sourceBtn {
+  width: 100%;
+  padding: 7px 12px;
+  border: 0;
+  border-radius: 11px;
+  background: transparent;
+  color: var(--gp-item-color);
+  text-align: left;
+  font-size: 13px;
+}
+
+.sourceActive {
+  color: var(--gp-accent);
+  font-weight: 600;
+}
+
+.sourceOff {
+  opacity: 0.45;
+}
+
+/* --- Main ----------------------------------------------------------------------- */
+.main {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.toolbar {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--line);
+  background: var(--surface-2);
+}
+
+.search {
+  flex: 1 1 160px;
+  min-width: 0;
+  height: 36px;
+}
+
+.levels {
+  display: flex;
+  height: 38px;
+  padding: 0 4px;
+  border-radius: 999px;
+  --gp-item-color: var(--text-muted);
+  --gp-accent: var(--brand-indigo);
+}
+
+/* Dark mode (data-theme set by main.jsx: the Settings choice, or the device) */
+:global([data-theme='dark']) .levels {
+  --gp-accent: #ffffff;
+}
+
+.levelBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 12px;
+  border: 0;
+  background: transparent;
+  color: var(--gp-item-color);
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.count {
+  min-width: 18px;
+  padding: 0 5px;
+  border-radius: 999px;
+  background: rgba(220, 38, 38, 0.18);
+  color: var(--danger);
+  font-size: 11px;
+  text-align: center;
+}
+
+.levelBtn:nth-child(3) .count {
+  background: rgba(217, 119, 6, 0.18);
+  color: var(--warn);
+}
+
+.live {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.where {
+  flex: 0 0 auto;
+  padding: 6px 14px;
+  font-size: 12px;
+  color: var(--text-muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.where code {
+  font-family: var(--mono);
+}
+
+.offReason {
+  color: var(--warn);
+}
+
+/* --- The lines ------------------------------------------------------------------ */
+.lines {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  display: flex;
+  flex-direction: column-reverse; /* anchored to the newest line — Logs.jsx */
+  padding: 4px 0 16px;
+  font-family: var(--mono);
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.linesInner {
+  display: block;
+}
+
+.olderRow {
+  display: flex;
+  justify-content: center;
+  padding: 6px 0 10px;
+  font-family: var(--font);
+}
+
+.empty {
+  padding: 16px;
+  color: var(--text-muted);
+  font-family: var(--font);
+}
+
+.line {
+  display: grid;
+  grid-template-columns: auto auto 1fr;
+  gap: 10px;
+  padding: 2px 14px;
+  border-left: 3px solid transparent;
+  /* Long logs: let the browser skip drawing off-screen lines. */
+  content-visibility: auto;
+  contain-intrinsic-size: auto 22px; /* one line: 12px × 1.5 + 4px padding */
+}
+
+.line:hover {
+  background: var(--hover);
+}
+
+.clickable {
+  cursor: pointer;
+}
+
+.time {
+  color: var(--text-muted);
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.badge {
+  width: 44px;
+  text-align: center;
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  border-radius: 4px;
+  align-self: start;
+  margin-top: 2px;
+  color: var(--text-muted);
+}
+
+.text {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+
+.text mark {
+  background: rgba(250, 204, 21, 0.45);
+  color: inherit;
+  border-radius: 2px;
+}
+
+.lv_error {
+  border-left-color: var(--danger);
+  background: rgba(220, 38, 38, 0.06);
+}
+.lv_error .badge {
+  background: rgba(220, 38, 38, 0.16);
+  color: var(--danger);
+}
+.lv_warn {
+  border-left-color: var(--warn);
+}
+.lv_warn .badge {
+  background: rgba(217, 119, 6, 0.16);
+  color: var(--warn);
+}
+.lv_debug .text {
+  color: var(--text-muted);
+}
+
+.json {
+  grid-column: 1 / -1;
+  margin: 4px 0 6px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: var(--surface-2);
+  border: 1px solid var(--line);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.newLines {
+  position: absolute;
+  left: 50%;
+  bottom: 16px;
+  transform: translateX(-50%);
+  box-shadow: var(--shadow-soft);
+}
+
+/* Phones: sources become a drop-down above the lines. */
+@media (max-width: 759px) {
+  .wrap {
+    flex-direction: column;
+  }
+  .sidebar {
+    flex: 0 0 auto;
+    border-right: 0;
+    border-bottom: 1px solid var(--line);
+  }
+  .sourceSelect {
+    display: flex;
+  }
+  .sourceList {
+    display: none;
+  }
+}

@@ -1,0 +1,36 @@
+{
+  "name": "behemoth-client",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Behemoth web GUI — desktop + windows (React + Vite, CSS Modules)",
+  "license": "AGPL-3.0-only",
+  "type": "module",
+  "engines": {
+    "node": ">=22.22.0"
+  },
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "@react-three/drei": "^10.7.9",
+    "@react-three/fiber": "^9.8.2",
+    "@tiptap/core": "^3.32.3",
+    "@tiptap/extension-list": "^3.32.3",
+    "@tiptap/extension-table": "^3.32.3",
+    "@tiptap/extensions": "^3.32.3",
+    "@tiptap/markdown": "^3.32.3",
+    "@tiptap/pm": "^3.32.3",
+    "@tiptap/react": "^3.32.3",
+    "@tiptap/starter-kit": "^3.32.3",
+    "glassparency": "^1.3.6",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "three": "^0.187.0"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-react": "^6.2.1",
+    "vite": "^8.3.6"
+  }
+}

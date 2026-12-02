@@ -1,0 +1,57 @@
+# =============================================================================
+# Behemoth — root file helper (systemd unit TEMPLATE)
+# =============================================================================
+# deploy/deploy.sh fills in __NODE__ and installs this as
+#   /etc/systemd/system/behemoth-files.service
+# Edit THIS file, not the installed copy.
+#
+# The helper (files-helper/helper.js, copied to the root-owned
+# /opt/behemoth-files on every deploy) does file operations for the
+# Files app as root — and nothing else. It is reachable ONLY through
+# the Unix socket /run/behemoth/files.sock (0660, group = Behemoth's
+# group). Its settings: /etc/behemoth/files-helper.env (written by deploy.sh).
+#
+# Hardening: no network at all (PrivateNetwork + only AF_UNIX sockets), no
+# new privileges, no kernel tuning / modules / cgroups. It can't use
+# ProtectSystem: seeing and editing the whole disk is its job — fileRules.js
+# decides what's off limits. NOT PrivateTmp, so /tmp in the Files app is the
+# real /tmp.
+#
+#   systemctl status behemoth-files      journalctl -u behemoth-files
+# =============================================================================
+
+[Unit]
+Description=Behemoth file helper (Files app, root, Unix socket only)
+After=local-fs.target
+
+[Service]
+Type=simple
+User=root
+EnvironmentFile=/etc/behemoth/files-helper.env
+ExecStart=__NODE__ /opt/behemoth-files/helper.js
+Restart=on-failure
+RestartSec=3
+
+# /run/behemoth (the socket's folder) and /var/lib/behemoth-trash (Recycle Bin — NOT
+# /var/lib/behemoth: that is Behemoth's own data folder, owned by the behemoth user)
+RuntimeDirectory=behemoth
+RuntimeDirectoryMode=0755
+StateDirectory=behemoth-trash
+StateDirectoryMode=0700
+
+PrivateNetwork=yes
+RestrictAddressFamilies=AF_UNIX
+NoNewPrivileges=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectKernelLogs=yes
+ProtectControlGroups=yes
+ProtectClock=yes
+ProtectHostname=yes
+LockPersonality=yes
+RestrictRealtime=yes
+RestrictNamespaces=yes
+SystemCallArchitectures=native
+
+[Install]
+WantedBy=multi-user.target

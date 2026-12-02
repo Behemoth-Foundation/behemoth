@@ -1,0 +1,36 @@
+# =============================================================================
+# behemoth-agent.service — The Behemoth agent (installed by agent/install.sh)
+# =============================================================================
+# Runs as root on purpose: it restarts services, edits firewall sets, runs
+# approved deploy scripts as their own users and writes approved .env files.
+# What it may do is limited by its allow-list (/etc/behemoth-agent/allow.d),
+# which only a code from this server's own authenticator entry can change.
+# It opens no port — it only calls out to Behemoth.
+# =============================================================================
+[Unit]
+Description=Behemoth agent
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+ExecStart=/usr/bin/env node /opt/behemoth-agent/agent.js
+WorkingDirectory=/opt/behemoth-agent
+Restart=always
+RestartSec=5
+# 78 = not enrolled yet: don't restart in a loop.
+RestartPreventExitStatus=78
+Environment=NODE_ENV=production
+# Hardening that doesn't get in the way of its job.
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectKernelModules=yes
+ProtectClock=yes
+ProtectHostname=yes
+LockPersonality=yes
+RestrictSUIDSGID=yes
+RestrictRealtime=yes
+UMask=0077
+
+[Install]
+WantedBy=multi-user.target

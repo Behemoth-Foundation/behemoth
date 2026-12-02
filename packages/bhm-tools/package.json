@@ -1,0 +1,11 @@
+{
+  "name": "@behemoth/bhm-tools",
+  "version": "0.1.0",
+  "description": "Make Behemoth custom apps: `bhm new` (a Vite + React starter), `bhm pack` (build, check, zip, sign) and `bhm keygen`. No dependencies.",
+  "private": true,
+  "license": "AGPL-3.0-only",
+  "bin": { "bhm": "bin/bhm.js" },
+  "files": ["bin/", "lib/", "template/", "README.md"],
+  "engines": { "node": ">=22" },
+  "scripts": { "test": "node --test test/" }
+}

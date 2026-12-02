@@ -1,0 +1,149 @@
+.screen {
+  min-height: 100%;
+  display: grid;
+  place-items: center;
+  align-content: center;
+  gap: 18px;
+  padding: 24px 16px;
+}
+
+.card {
+  width: min(380px, 100%);
+  padding: 32px 28px 26px;
+  border-radius: 22px;
+  background: var(--glass-bg);
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--glass-highlight), 0 0 0 1px var(--glass-edge), var(--shadow-window);
+  text-align: center;
+  animation: rise 0.35s ease-out;
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.98);
+  }
+}
+
+.logo {
+  border-radius: 16px;
+  box-shadow: var(--shadow-soft);
+}
+
+.title {
+  margin: 14px 0 2px;
+  font-size: 22px;
+  letter-spacing: -0.01em;
+}
+
+.subtitle {
+  margin: 0 0 20px;
+  color: var(--text-muted);
+  font-size: 13px;
+}
+
+.notice {
+  margin: 0 0 14px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: rgba(217, 119, 6, 0.12);
+  color: var(--warn);
+  font-size: 13px;
+}
+
+.form {
+  display: grid;
+  /* minmax(0, …): a wide child (the code box) can't stretch the column past
+     the card — that pushed the whole card off the side of a phone. */
+  grid-template-columns: minmax(0, 1fr);
+  gap: 14px;
+  text-align: left;
+}
+
+.form > :global(.btn) {
+  height: 42px;
+  margin-top: 4px;
+}
+
+/* The 2FA code field: big spaced digits (styles the input inside the
+   Glassparency capsule). */
+.code {
+  min-height: 50px;
+}
+.code input {
+  /* Without a width the input keeps its default ~20-character size — at 22px
+     spaced digits that's ~460px, wider than a phone, so the card overflowed. */
+  width: 100%;
+  font-family: var(--mono);
+  font-size: 22px;
+  letter-spacing: 0.4em;
+  text-align: center;
+}
+
+.back {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  border: 0;
+  background: none;
+  color: var(--text-muted);
+  font-size: 13px;
+  padding: 4px;
+}
+.back:hover {
+  color: var(--text);
+}
+
+.footer {
+  margin: 0;
+  color: rgba(255, 255, 255, 0.6);
+  font-size: 12px;
+  text-align: center;
+}
+
+/* First sign-in of a console account: QR code step is a little wider. */
+.cardWide {
+  width: min(440px, 100%);
+}
+
+.stepTitle {
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 700;
+}
+
+.help {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+/* White square behind the QR so it scans in dark mode too. */
+.qr {
+  justify-self: center;
+  width: 200px;
+  height: 200px;
+  padding: 10px;
+  border-radius: 14px;
+  background: #ffffff;
+  box-shadow: var(--shadow-soft);
+}
+
+.qr svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.secret {
+  font-family: var(--mono);
+  font-size: 12px;
+  color: var(--text);
+  word-break: break-all;
+}

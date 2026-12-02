@@ -1,0 +1,165 @@
+#!/usr/bin/python3 -I
+# =============================================================================
+# deploy/behemoth-fw — the ONLY way Behemoth's SOC changes the firewall
+# =============================================================================
+# Installed by deploy/deploy.sh as root-owned /usr/local/sbin/behemoth-fw.
+# Behemoth's sudoers file lets Behemoth's user run exactly:
+#
+#     sudo -n /usr/local/sbin/behemoth-fw block <ip>
+#     sudo -n /usr/local/sbin/behemoth-fw unblock <ip>
+#     sudo -n /usr/local/sbin/behemoth-fw list
+#
+# block    prepends "deny from <ip>" with the comment "Behemoth SOC block" (so it's
+#          checked BEFORE the allow rules). Already blocked = OK, no change.
+# unblock  removes that rule — and only rules carrying the SOC comment.
+# list     the SOC's current blocks, as JSON.
+#
+# This script does its OWN checks (it runs as root, so it never trusts
+# Behemoth). It refuses:
+#   - anything that isn't one IPv4/IPv6 address or a range of /24 (IPv4) /
+#     /64 (IPv6) or narrower — no extra arguments
+#   - private, loopback, link-local, multicast, reserved addresses
+#   - Cloudflare's ranges (from /etc/nginx/conf.d/cloudflare-realip.conf, which
+#     deploy.sh writes, plus a built-in copy) — every website visitor arrives
+#     from them, so blocking one would take the site down
+#   - the SSH allow-list (SSH_ALLOW_FROM in /etc/behemoth/deploy.conf) and
+#     /etc/behemoth/soc-trusted (one address per line: SOC_TRUSTED_IPS)
+# Output: one JSON line. Exit 0 = done, 2 = refused, 1 = ufw failed.
+# =============================================================================
+
+import ipaddress
+import json
+import re
+import subprocess
+import sys
+
+UFW = "/usr/sbin/ufw"
+COMMENT = "Behemoth SOC block"
+CF_CONF = "/etc/nginx/conf.d/cloudflare-realip.conf"
+DEPLOY_CONF = "/etc/behemoth/deploy.conf"
+TRUSTED_FILE = "/etc/behemoth/soc-trusted"
+MIN_PREFIX = {4: 24, 6: 64}
+ENV = {"PATH": "/usr/sbin:/usr/bin:/sbin:/bin", "LANG": "C"}
+
+CLOUDFLARE_FALLBACK = [
+    "173.245.48.0/20", "103.21.244.0/22", "103.22.200.0/22", "103.31.4.0/22", "141.101.64.0/18",
+    "108.162.192.0/18", "190.93.240.0/20", "188.114.96.0/20", "197.234.240.0/22", "198.41.128.0/17",
+    "162.158.0.0/15", "104.16.0.0/13", "104.24.0.0/14", "172.64.0.0/13", "131.0.72.0/22",
+    "2400:cb00::/32", "2606:4700::/32", "2803:f800::/32", "2405:b500::/32", "2405:8100::/32",
+    "2a06:98c0::/29", "2c0f:f248::/32",
+]
+
+
+def out(obj, code=0):
+    print(json.dumps(obj))
+    sys.exit(code)
+
+
+def refuse(reason):
+    out({"ok": False, "error": reason}, 2)
+
+
+def networks(texts):
+    nets = []
+    for t in texts:
+        try:
+            nets.append(ipaddress.ip_network(t.strip(), strict=False))
+        except ValueError:
+            pass
+    return nets
+
+
+def read(path):
+    try:
+        with open(path, encoding="utf-8") as f:
+            return f.read()
+    except OSError:
+        return ""
+
+
+def cloudflare():
+    found = re.findall(r"set_real_ip_from\s+([0-9a-fA-F:./]+)\s*;", read(CF_CONF))
+    return networks(found if len(found) >= 5 else CLOUDFLARE_FALLBACK) + networks(CLOUDFLARE_FALLBACK)
+
+
+def trusted():
+    texts = []
+    for line in read(DEPLOY_CONF).splitlines():
+        if line.startswith("SSH_ALLOW_FROM="):
+            texts += re.split(r"[,\s]+", line.split("=", 1)[1].strip().strip("'\""))
+    texts += [l.split("#")[0] for l in read(TRUSTED_FILE).splitlines()]
+    return networks([t for t in texts if t.strip()])
+
+
+def parse(text, check_safety):
+    if not re.fullmatch(r"[0-9a-fA-F:./]{2,49}", text or ""):
+        refuse("not an IP address or range")
+    try:
+        net = ipaddress.ip_network(text, strict=False)
+    except ValueError:
+        refuse("not an IP address or range")
+    if net.prefixlen < MIN_PREFIX[net.version]:
+        refuse(f"ranges wider than /{MIN_PREFIX[net.version]} are not allowed")
+    if not check_safety:
+        return net
+    a = net.network_address
+    if a.is_private or a.is_loopback or a.is_link_local or a.is_multicast or a.is_reserved or a.is_unspecified:
+        refuse("private / internal addresses are never blocked")
+    if any(net.overlaps(n) for n in cloudflare() if n.version == net.version):
+        refuse("that is a Cloudflare address (all website traffic comes from them)")
+    if any(net.overlaps(n) for n in trusted() if n.version == net.version):
+        refuse("that address is on the trusted / SSH allow-list")
+    return net
+
+
+def text_of(net):
+    return str(net.network_address) if net.prefixlen == net.max_prefixlen else str(net)
+
+
+def soc_rules():
+    """The SOC's deny rules from 'ufw status' → [{'ip': '1.2.3.4'}]."""
+    r = subprocess.run([UFW, "status"], capture_output=True, text=True, env=ENV, timeout=30)
+    if r.returncode != 0:
+        out({"ok": False, "error": (r.stderr or r.stdout).strip()[:300]}, 1)
+    rules = []
+    for line in r.stdout.splitlines():
+        if COMMENT not in line:
+            continue
+        cols = re.split(r"\s{2,}", line.strip())
+        if len(cols) >= 3 and cols[1].startswith("DENY"):
+            rules.append({"ip": cols[2].split(" ")[0]})
+    return rules
+
+
+def has(ip_text):
+    return any(r["ip"] == ip_text for r in soc_rules())
+
+
+def ufw(*args):
+    r = subprocess.run([UFW, *args], capture_output=True, text=True, env=ENV, timeout=30)
+    if r.returncode != 0:
+        out({"ok": False, "error": (r.stderr or r.stdout).strip()[:300]}, 1)
+    return r.stdout.strip()
+
+
+def main(argv):
+    if len(argv) == 1 and argv[0] == "list":
+        out({"ok": True, "blocks": soc_rules()})
+    if len(argv) != 2 or argv[0] not in ("block", "unblock"):
+        refuse("usage: behemoth-fw block|unblock <ip>  |  behemoth-fw list")
+    cmd, raw = argv
+    # Unblocking only needs a well-formed address (and only touches SOC rules).
+    ip = text_of(parse(raw, check_safety=(cmd == "block")))
+    if cmd == "block":
+        if has(ip):
+            out({"ok": True, "already": True, "ip": ip})
+        ufw("prepend", "deny", "from", ip, "comment", COMMENT)
+        out({"ok": True, "ip": ip})
+    if not has(ip):
+        out({"ok": True, "absent": True, "ip": ip})
+    ufw("delete", "deny", "from", ip)
+    out({"ok": True, "ip": ip})
+
+
+if __name__ == "__main__":
+    main(sys.argv[1:])
