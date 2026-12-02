@@ -33,7 +33,7 @@ const os = require('node:os');
 const path = require('node:path');
 const https = require('node:https');
 const { execFileSync, spawnSync } = require('node:child_process');
-const { alsoOnDockerBridge } = require('./helpers/docker-bridge');
+const { alsoOnDockerBridge, bridgeForward } = require('./helpers/docker-bridge');
 
 const R = path.join(__dirname, '..', '..');
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -238,6 +238,7 @@ test('Vessels on an agent: allow, containers, exec, stacks, disallow', { timeout
   t.after(() => docker('rm', '-f', engine, plain));
   assert.equal(docker('run', '-d', '--name', engine, '--label', 'org.behemoth.ai-engine=test', '-p', `127.0.0.1:${enginePort}:7000`, RUN_IMAGE, 'node', '-e', engineSrc).status, 0);
   assert.equal(docker('run', '-d', '--name', plain, '-p', `127.0.0.1:${plainPort}:7000`, RUN_IMAGE, 'node', '-e', engineSrc).status, 0);
+  t.after(await bridgeForward(enginePort)); // Linux: the agent's container reaches the engine's 127.0.0.1 port
   let ai;
   for (let i = 0; i < 20; i += 1) {
     ai = await agents.send(agentId, 'ai.http', { port: enginePort, method: 'GET', path: '/api/version?x=1' }, { by: 'alice' }).catch((e) => e);
