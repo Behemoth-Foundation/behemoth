@@ -34,7 +34,7 @@ jobs:
             server/package-lock.json
             client/package-lock.json
 
-      - uses: actions/setup-go@v6
+      - uses: actions/setup-go@v7
         with:
           go-version-file: agent-go/go.mod
           cache-dependency-path: agent-go/go.mod
