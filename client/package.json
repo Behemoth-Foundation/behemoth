@@ -18,7 +18,7 @@
     "@react-three/fiber": "^9.8.2",
     "@tiptap/core": "^3.32.3",
     "@tiptap/extension-list": "^3.32.3",
-    "@tiptap/extension-table": "^3.32.3",
+    "@tiptap/extension-table": "^3.35.1",
     "@tiptap/extensions": "^3.32.3",
     "@tiptap/markdown": "^3.32.3",
     "@tiptap/pm": "^3.32.3",
