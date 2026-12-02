@@ -32,7 +32,7 @@
     "express-session": "^1.19.0",
     "helmet": "^8.3.0",
     "mongodb": "^7.9.0",
-    "nodemailer": "10.3.1",
+    "nodemailer": "10.6.0",
     "qrcode": "^1.5.4"
   },
   "devDependencies": {
