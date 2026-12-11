@@ -5,6 +5,15 @@ releases are signed (see [SECURITY.md](SECURITY.md)).
 
 ## Unreleased — v0.2.0
 
+> **New release signing key** (minisign `3087A852BD785C37`, replacing
+> `F265BE6702083E28`). Servers installed from v0.1.0 keep trusting the old key
+> and will not take updates signed with the new one until you run, once on
+> each server:
+>
+> ```bash
+> sudo ./deploy.sh --trust-release-key
+> ```
+
 ### New apps
 
 - **Notifications** — alerts by email, Slack, Teams, Discord, Telegram, ntfy,
