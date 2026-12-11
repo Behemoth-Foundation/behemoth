@@ -25,8 +25,7 @@
  */
 
 import { useState } from 'react';
-import { GlassTabBar, GlassTextField } from 'glassparency';
-import { TAB_BAR_GLASS } from '../../glass.config.js';
+import { GlassSegmented, GlassTextField } from 'glassparency';
 import usePoll from '../../lib/usePoll.js';
 import { api } from '../../lib/api.js';
 import { useApp } from '../../App.jsx';
@@ -342,13 +341,13 @@ export default function Changes() {
     <div className={ch.shell}>
       <div className={ch.wrap}>
         <div className={s.row}>
-          <GlassTabBar glassProps={TAB_BAR_GLASS} className={ch.tabs} value={current} onChange={setTab} role="tablist" aria-label="Changes">
+          <GlassSegmented className={ch.tabs} value={current} onChange={setTab} role="tablist" aria-label="Changes">
             {tabs.map((t, i) => (
               <button key={t} type="button" role="tab" data-gp-item aria-selected={i === current} className={ch.tab}>
                 {t}
               </button>
             ))}
-          </GlassTabBar>
+          </GlassSegmented>
           {!showMaintenance && mt.data && (
             <span className={`${sec.muted} ${s.small}`}>Maintenance notices: connect a site&apos;s webhook first (Sites app → Maintenance → Test).</span>
           )}

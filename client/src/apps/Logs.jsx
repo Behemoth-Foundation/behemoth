@@ -6,7 +6,7 @@
  *   sidebar   the log sources, grouped (GlassSidebar; a drop-down on phones).
  *             Ones that don't exist here / can't be read are greyed out.
  *   toolbar   search (filters + highlights) · level filter (All / Errors /
- *             Warnings / Info, a GlassTabBar) · Live switch · Download
+ *             Warnings / Info, a GlassSegmented) · Live switch · Download
  *   lines     newest at the bottom; time, level, text. JSON lines (security
  *             and audit logs) open to show every field when clicked.
  *
@@ -23,8 +23,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useOpenRequest } from '../lib/openRequest.js';
-import { GlassSidebar, GlassSwitch, GlassTabBar, GlassTextField } from 'glassparency';
-import { TAB_BAR_GLASS } from '../glass.config.js';
+import { GlassSidebar, GlassSwitch, GlassSegmented, GlassTextField } from 'glassparency';
 import { api } from '../lib/api.js';
 import GlassButton from '../components/GlassButton.jsx';
 import GlassSelect from '../components/GlassSelect.jsx';
@@ -246,7 +245,7 @@ export default function Logs() {
             onChange={(e) => setQuery(e.target.value)}
             aria-label="Search log lines"
           />
-          <GlassTabBar glassProps={TAB_BAR_GLASS} className={styles.levels} value={LEVELS.findIndex((l) => l.id === level)} onChange={(i) => setLevel(LEVELS[i].id)} role="tablist" aria-label="Level">
+          <GlassSegmented className={styles.levels} value={LEVELS.findIndex((l) => l.id === level)} onChange={(i) => setLevel(LEVELS[i].id)} role="tablist" aria-label="Level">
             {LEVELS.map((l) => (
               <button key={l.id} type="button" role="tab" data-gp-item aria-selected={l.id === level} className={styles.levelBtn}>
                 {l.label}
@@ -254,7 +253,7 @@ export default function Logs() {
                 {l.id === 'warn' && counts.warn > 0 && <span className={styles.count}>{counts.warn}</span>}
               </button>
             ))}
-          </GlassTabBar>
+          </GlassSegmented>
           <label className={styles.live}>
             <GlassSwitch checked={live} onChange={setLive} aria-label="Live" disabled={!current?.available} />
             Live

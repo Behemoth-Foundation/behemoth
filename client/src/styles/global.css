@@ -303,13 +303,3 @@ input[type='search']::-webkit-search-decoration {
 [data-glass-live] {
   --glass-live-radius: initial !important;
 }
-
-/* Glassparency 1.3.6 gives every horizontal GlassTabBar z-index: 50 (to sit
-   above its new window-fixed "top" canvas). Behemoth keeps its tab bars on
-   the "float" layer (glass.config.js TAB_BAR_GLASS), so they don't need it —
-   and with it they poked through the in-window slide-overs and dialogs
-   (z-index 20 / 30, e.g. Security's IP details). Back to the 1.3.5 stacking.
-   (Beats the library's zero-specificity :where() rule.) */
-[data-gp-lensbar='horizontal'] {
-  z-index: auto;
-}

@@ -24,8 +24,7 @@
  */
 
 import { useEffect, useState } from 'react';
-import { GlassTabBar } from 'glassparency';
-import { TAB_BAR_GLASS } from '../../glass.config.js';
+import { GlassSegmented } from 'glassparency';
 import StatusPages from './StatusPages.jsx';
 import usePoll from '../../lib/usePoll.js';
 import { api } from '../../lib/api.js';
@@ -292,13 +291,13 @@ export default function Uptime() {
   const { data } = usePoll('/uptime', 60_000);
   return (
     <div className={u.tabsShell}>
-      <GlassTabBar glassProps={TAB_BAR_GLASS} className={u.tabs} value={tab} onChange={setTab} role="tablist" aria-label="Uptime">
+      <GlassSegmented className={u.tabs} value={tab} onChange={setTab} role="tablist" aria-label="Uptime">
         {['Monitors', 'Status pages'].map((t, i) => (
           <button key={t} type="button" role="tab" data-gp-item aria-selected={i === tab} className={u.tab}>
             {t}
           </button>
         ))}
-      </GlassTabBar>
+      </GlassSegmented>
       {tab === 0 ? <Monitors /> : <StatusPages isAdmin={user?.role === 'admin'} monitors={data?.monitors || []} />}
     </div>
   );

@@ -33,6 +33,8 @@ releases are signed (see [SECURITY.md](SECURITY.md)).
 
 ### Also
 
+- Window tabs are now Glassparency segmented controls (Glassparency 1.5.3):
+  compact glass capsules with a sliding lens, instead of the large tab bars.
 - Apps load on demand; a real test suite (server, packages, Go agent parity).
 - Search finds and opens apps, sites, settings and custom-app pages.
 - Docker installs get Services, Ubuntu updates, reboot and the host firewall

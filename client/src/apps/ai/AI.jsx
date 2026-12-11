@@ -18,8 +18,7 @@
  */
 
 import { lazy, Suspense, useState } from 'react';
-import { GlassTabBar } from 'glassparency';
-import { TAB_BAR_GLASS } from '../../glass.config.js';
+import { GlassSegmented } from 'glassparency';
 import usePoll from '../../lib/usePoll.js';
 import { api } from '../../lib/api.js';
 import { useApp } from '../../App.jsx';
@@ -289,13 +288,13 @@ export default function AI() {
   const [tab, setTab] = useState(0);
   return (
     <div className={a.wrap}>
-      <GlassTabBar glassProps={TAB_BAR_GLASS} className={a.tabs} value={tab} onChange={setTab} role="tablist" aria-label="AI">
+      <GlassSegmented className={a.tabs} value={tab} onChange={setTab} role="tablist" aria-label="AI">
         {['Chat', 'Engines', 'AI agents', 'Cloud'].map((t, i) => (
           <button key={t} type="button" role="tab" data-gp-item aria-selected={i === tab} className={a.tab}>
             {t}
           </button>
         ))}
-      </GlassTabBar>
+      </GlassSegmented>
       <Suspense fallback={<p className={a.meta}>Loading…</p>}>
         {tab === 0 && <Chat />}
         {tab === 1 && <Engines isAdmin={isAdmin} />}

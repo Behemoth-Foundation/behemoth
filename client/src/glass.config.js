@@ -58,14 +58,3 @@ const glassConfig = {
 };
 
 export default glassConfig;
-
-/**
- * Pass to every <GlassTabBar glassProps={TAB_BAR_GLASS}>.
- * Glassparency 1.3.6 moved tab bars onto the new "top" WebGL layer — a canvas
- * fixed to the browser window at z-index 48. Inside a console window that
- * canvas paints OVER the tab labels (the window is its own stacking context)
- * and would also draw over any window stacked on top. 1.3.5 put them on the
- * "float" layer, which is what Behemoth's windows were built for, so pin
- * it back here.
- */
-export const TAB_BAR_GLASS = { bar: { layer: 'float' } };

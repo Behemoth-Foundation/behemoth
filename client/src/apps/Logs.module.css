@@ -103,8 +103,6 @@
 
 .levels {
   display: flex;
-  height: 38px;
-  padding: 0 4px;
   border-radius: 999px;
   --gp-item-color: var(--text-muted);
   --gp-accent: var(--brand-indigo);

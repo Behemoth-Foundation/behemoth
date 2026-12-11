@@ -3,7 +3,7 @@
  * apps/soc/Posture.jsx — Security → Posture (GET /api/security, read-only)
  * =============================================================================
  * The security centre from before the SOC, unchanged (now one tab of the
- * Security window — apps/soc/Security.jsx). Its own tabs (a GlassTabBar):
+ * Security window — apps/soc/Security.jsx). Its own tabs (a GlassSegmented):
  *   Summary          the important things at a glance: console protection
  *                    (Cloudflare Access token check, 2FA, who may sign in),
  *                    firewall on/off, security updates, reboot needed, failed
@@ -18,8 +18,7 @@
  */
 
 import { useMemo, useState } from 'react';
-import { GlassTabBar, GlassTextField } from 'glassparency';
-import { TAB_BAR_GLASS } from '../../glass.config.js';
+import { GlassSegmented, GlassTextField } from 'glassparency';
 import usePoll from '../../lib/usePoll.js';
 import { since } from '../../lib/format.js';
 import GlassButton from '../../components/GlassButton.jsx';
@@ -68,13 +67,13 @@ export default function Posture() {
   return (
     <div className={styles.wrap}>
       <div className={styles.toolbar}>
-        <GlassTabBar glassProps={TAB_BAR_GLASS} className={styles.tabs} value={tab} onChange={setTab} role="tablist" aria-label="Security sections">
+        <GlassSegmented className={styles.tabs} value={tab} onChange={setTab} role="tablist" aria-label="Security sections">
           {TABS.map((t, i) => (
             <button key={t} type="button" role="tab" data-gp-item aria-selected={i === tab} className={styles.tab}>
               {t}
             </button>
           ))}
-        </GlassTabBar>
+        </GlassSegmented>
         <GlassButton variant="icon" onClick={() => (refresh(), audit.refresh())} aria-label="Refresh" title={`Refresh (checked ${new Date(data.now).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })})`}>
           <Icon name="refresh" />
         </GlassButton>

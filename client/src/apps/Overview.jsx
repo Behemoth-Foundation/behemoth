@@ -20,8 +20,7 @@
  */
 
 import { useState } from 'react';
-import { GlassProgress, GlassTabBar } from 'glassparency';
-import { TAB_BAR_GLASS } from '../glass.config.js';
+import { GlassProgress, GlassSegmented } from 'glassparency';
 import usePoll from '../lib/usePoll.js';
 import { bytes, rate, duration, percent } from '../lib/format.js';
 import LineChart from '../components/chart/LineChart.jsx';
@@ -110,13 +109,13 @@ export default function Overview() {
       </div>
 
       <div className={styles.rangeRow}>
-        <GlassTabBar glassProps={TAB_BAR_GLASS} className={styles.rangeBar} value={RANGES.findIndex((r) => r.id === range)} onChange={(i) => setRange(RANGES[i].id)} role="tablist" aria-label="Time range">
+        <GlassSegmented className={styles.rangeBar} value={RANGES.findIndex((r) => r.id === range)} onChange={(i) => setRange(RANGES[i].id)} role="tablist" aria-label="Time range">
           {RANGES.map((r) => (
             <button key={r.id} type="button" role="tab" data-gp-item aria-selected={range === r.id} className={styles.rangeBtn}>
               {r.label}
             </button>
           ))}
-        </GlassTabBar>
+        </GlassSegmented>
         {!live && hist.error && <span className="error-text">{hist.error}</span>}
         {!live && hist.data?.unavailable && <span className={styles.muted}>History isn't available (database).</span>}
       </div>

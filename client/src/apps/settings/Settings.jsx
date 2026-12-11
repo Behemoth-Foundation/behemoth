@@ -20,8 +20,7 @@
  */
 
 import { useRef, useState, useSyncExternalStore } from 'react';
-import { GlassSidebar, GlassSwitch, GlassTabBar, GlassTextField } from 'glassparency';
-import { TAB_BAR_GLASS } from '../../glass.config.js';
+import { GlassSidebar, GlassSwitch, GlassSegmented, GlassTextField } from 'glassparency';
 import { api } from '../../lib/api.js';
 import { useApp } from '../../App.jsx';
 import { WALLPAPERS, imageUrl } from '../../desktop/wallpapers.js';
@@ -85,13 +84,13 @@ function Appearance() {
   return (
     <div className={styles.section}>
       <h3 className={styles.h3}>Light or dark</h3>
-      <GlassTabBar glassProps={TAB_BAR_GLASS} className={styles.themeBar} value={THEMES.findIndex((t) => t.id === prefs.theme)} onChange={(i) => save({ theme: THEMES[i].id })} role="tablist" aria-label="Theme">
+      <GlassSegmented className={styles.themeBar} value={THEMES.findIndex((t) => t.id === prefs.theme)} onChange={(i) => save({ theme: THEMES[i].id })} role="tablist" aria-label="Theme">
         {THEMES.map((t) => (
           <button key={t.id} type="button" role="tab" data-gp-item aria-selected={prefs.theme === t.id} className={styles.themeBtn}>
             {t.label}
           </button>
         ))}
-      </GlassTabBar>
+      </GlassSegmented>
       <p className={styles.note}>System follows this computer's setting and switches with it.</p>
 
       <h3 className={styles.h3}>Liquid Glass</h3>
