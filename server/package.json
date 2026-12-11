@@ -1,6 +1,6 @@
 {
   "name": "behemoth-server",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "private": true,
   "description": "Behemoth API: self-hosted server console (system info, services, logs, files, .env manager, SOC, deploy)",
   "license": "AGPL-3.0-only",

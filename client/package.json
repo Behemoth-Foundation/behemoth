@@ -1,6 +1,6 @@
 {
   "name": "behemoth-client",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "private": true,
   "description": "Behemoth web GUI — desktop + windows (React + Vite, CSS Modules)",
   "license": "AGPL-3.0-only",
