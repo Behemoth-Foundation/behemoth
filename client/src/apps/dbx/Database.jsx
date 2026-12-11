@@ -25,8 +25,7 @@
  */
 
 import { useEffect, useMemo, useState } from 'react';
-import { GlassTabBar, GlassTextField } from 'glassparency';
-import { TAB_BAR_GLASS } from '../../glass.config.js';
+import { GlassSegmented, GlassTextField } from 'glassparency';
 import usePoll from '../../lib/usePoll.js';
 import { api } from '../../lib/api.js';
 import SitePicker from '../../components/SitePicker.jsx';
@@ -388,13 +387,13 @@ function Explorer({ site }) {
                   </span>
                 )}
                 <span className={s.spacer} />
-                <GlassTabBar glassProps={TAB_BAR_GLASS} className={d.tabs} value={tab} onChange={setTab} role="tablist" aria-label="Collection view">
+                <GlassSegmented className={d.tabs} value={tab} onChange={setTab} role="tablist" aria-label="Collection view">
                   {['Documents', 'Indexes'].map((t, i) => (
                     <button key={t} type="button" role="tab" data-gp-item aria-selected={i === tab} className={d.tab}>
                       {t}
                     </button>
                   ))}
-                </GlassTabBar>
+                </GlassSegmented>
               </div>
               {tab === 0 ? <Documents name={picked} site={site} /> : <Indexes name={picked} site={site} />}
             </>

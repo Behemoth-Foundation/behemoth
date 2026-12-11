@@ -22,7 +22,7 @@
  */
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { GlassTextField } from 'glassparency';
+import { GlassSegmented, GlassTextField } from 'glassparency';
 import { api } from '../../lib/api.js';
 import { useApp } from '../../App.jsx';
 import GlassButton from '../../components/GlassButton.jsx';
@@ -339,14 +339,14 @@ export default function Vault() {
   return (
     <div className={s.wrap} onPointerDown={touch} onKeyDown={touch} onPointerMove={touch}>
       <div className={s.toolbar}>
-        <div className={s.tabs} role="tablist">
-          <GlassButton variant={tab === 'password' ? 'primary' : 'ghost'} onClick={() => setTab('password')} role="tab" aria-selected={tab === 'password'}>
+        <GlassSegmented className={s.tabs} value={tab === 'totp' ? 1 : 0} onChange={(i) => setTab(i === 1 ? 'totp' : 'password')} role="tablist" aria-label="Vault">
+          <button type="button" role="tab" data-gp-item aria-selected={tab === 'password'} className={s.tab}>
             <Icon name="key" size={14} /> Passwords ({entries.filter((x) => x.kind !== 'totp').length})
-          </GlassButton>
-          <GlassButton variant={tab === 'totp' ? 'primary' : 'ghost'} onClick={() => setTab('totp')} role="tab" aria-selected={tab === 'totp'}>
+          </button>
+          <button type="button" role="tab" data-gp-item aria-selected={tab === 'totp'} className={s.tab}>
             <Icon name="shield" size={14} /> 2FA codes ({entries.filter((x) => x.kind === 'totp').length})
-          </GlassButton>
-        </div>
+          </button>
+        </GlassSegmented>
         <GlassTextField className={`glass-field ${s.search}`} value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search website, employee, email…" aria-label="Search the vault" />
         <GlassButton onClick={() => setEditing('new')}>
           <Icon name="plus" size={14} /> Add

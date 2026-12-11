@@ -54,6 +54,7 @@ KEY_DIR="${BEHEMOTH_KEY_DIR:-$HOME/.minisign}"
 SECRET_KEY="$KEY_DIR/behemoth.key"
 PUBLIC_KEY="$ROOT/deploy/release-key.pub"
 DIST="$ROOT/dist"
+AGENT_KEY="${BEHEMOTH_AGENT_KEY:-$HOME/.behemoth/behemoth-release.key}"
 
 if [ -t 1 ]; then G=$'\033[32m'; Y=$'\033[33m'; R=$'\033[31m'; B=$'\033[1m'; N=$'\033[0m'; else G=; Y=; R=; B=; N=; fi
 ok() { printf '%s✔%s  %s\n' "$G" "$N" "$*"; }
@@ -68,8 +69,6 @@ need() { command -v "$1" >/dev/null 2>&1 || die "$1 isn't installed ($2)."; }
 # -----------------------------------------------------------------------------
 if [ "${1:-}" = "init-key" ]; then
   need minisign "brew install minisign"
-need go "brew install go"
-AGENT_KEY="${BEHEMOTH_AGENT_KEY:-$HOME/.behemoth/behemoth-release.key}"
   [ -e "$SECRET_KEY" ] && die "$SECRET_KEY already exists — releases are signed with it. (Delete it only if you really mean to change keys; servers would then need: sudo ./deploy.sh --trust-release-key.)"
   mkdir -p "$KEY_DIR"
   chmod 700 "$KEY_DIR"
@@ -105,6 +104,7 @@ cd "$ROOT"
 need git "xcode-select --install"
 need node "brew install node"
 need minisign "brew install minisign"
+need go "brew install go"
 [ $DRY -eq 1 ] || need gh "brew install gh, then gh auth login"
 [ -s "$PUBLIC_KEY" ] || die "No deploy/release-key.pub — run: scripts/release.sh init-key"
 [ -s "$SECRET_KEY" ] || die "No secret key at $SECRET_KEY (BEHEMOTH_KEY_DIR to use another folder)."

@@ -28,8 +28,7 @@
  */
 
 import { useState } from 'react';
-import { GlassTabBar } from 'glassparency';
-import { TAB_BAR_GLASS } from '../../glass.config.js';
+import { GlassSegmented } from 'glassparency';
 import usePoll from '../../lib/usePoll.js';
 import { api } from '../../lib/api.js';
 import { useApp } from '../../App.jsx';
@@ -381,13 +380,13 @@ export default function AgentsApp() {
   const [tab, setTab] = useState(0);
   return (
     <div className={st.wrap}>
-      <GlassTabBar glassProps={TAB_BAR_GLASS} className={st.tabs} value={tab} onChange={setTab} role="tablist" aria-label="Agents">
+      <GlassSegmented className={st.tabs} value={tab} onChange={setTab} role="tablist" aria-label="Agents">
         {['Servers', 'Updates', 'Test console'].map((t, i) => (
           <button key={t} type="button" role="tab" data-gp-item aria-selected={i === tab} className={st.tab}>
             {t}
           </button>
         ))}
-      </GlassTabBar>
+      </GlassSegmented>
       {tab === 0 && (
         <>
           <HostPanel isAdmin={isAdmin} />

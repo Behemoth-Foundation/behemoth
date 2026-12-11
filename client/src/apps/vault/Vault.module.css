@@ -81,8 +81,14 @@
 }
 
 .tabs {
-  display: flex;
-  gap: 6px;
+  flex: none;
+}
+.tab {
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
 }
 
 .search {

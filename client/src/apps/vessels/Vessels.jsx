@@ -25,8 +25,7 @@
  */
 
 import { createContext, useContext, useState } from 'react';
-import { GlassTabBar } from 'glassparency';
-import { TAB_BAR_GLASS } from '../../glass.config.js';
+import { GlassSegmented } from 'glassparency';
 import usePoll from '../../lib/usePoll.js';
 import { api } from '../../lib/api.js';
 import { useApp } from '../../App.jsx';
@@ -653,13 +652,13 @@ function VesselsTabs({ isAdmin, tab, setTab, st, V }) {
   return (
     <>
       <div className={s.row}>
-        <GlassTabBar glassProps={TAB_BAR_GLASS} className={v.tabs} value={tab} onChange={setTab} role="tablist" aria-label="Vessels">
+        <GlassSegmented className={v.tabs} value={tab} onChange={setTab} role="tablist" aria-label="Vessels">
           {['Containers', 'Stacks', 'Images', 'Volumes', 'Networks'].map((t, i) => (
             <button key={t} type="button" role="tab" data-gp-item aria-selected={i === tab} className={v.tab}>
               {t}
             </button>
           ))}
-        </GlassTabBar>
+        </GlassSegmented>
         <span className={s.spacer} />
         {st?.version && (
           <span className={v.muted}>

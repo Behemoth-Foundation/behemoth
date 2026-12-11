@@ -69,8 +69,6 @@
 .rangeBar {
   display: flex;
   width: min(460px, 100%);
-  height: 36px;
-  padding: 0 4px;
   border-radius: 999px;
   --gp-item-color: var(--text-muted);
   --gp-accent: var(--brand-indigo);

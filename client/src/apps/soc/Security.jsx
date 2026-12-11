@@ -29,8 +29,7 @@
 
 import { useCallback, useMemo, useState } from 'react';
 import usePoll from '../../lib/usePoll.js';
-import { GlassTabBar } from 'glassparency';
-import { TAB_BAR_GLASS } from '../../glass.config.js';
+import { GlassSegmented } from 'glassparency';
 import { useApp } from '../../App.jsx';
 import { useFocusRequest } from '../../lib/socNotify.js';
 import { SocContext } from './common.jsx';
@@ -97,13 +96,13 @@ export default function Security() {
     <SocContext.Provider value={ctx}>
       <div className={styles.wrap} style={{ position: 'relative' }}>
         <div className={styles.toolbar}>
-          <GlassTabBar glassProps={TAB_BAR_GLASS} className={styles.tabs} value={tab} onChange={(i) => (setTab(i), setFilters({}))} role="tablist" aria-label="Security sections">
+          <GlassSegmented className={styles.tabs} value={tab} onChange={(i) => (setTab(i), setFilters({}))} role="tablist" aria-label="Security sections">
             {tabs.map((t, i) => (
               <button key={t} type="button" role="tab" data-gp-item aria-selected={i === tab} className={styles.tab}>
                 {t}
               </button>
             ))}
-          </GlassTabBar>
+          </GlassSegmented>
         </div>
 
         {name === 'Posture' ? (

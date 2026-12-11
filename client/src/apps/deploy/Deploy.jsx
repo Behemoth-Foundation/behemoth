@@ -24,8 +24,7 @@
  */
 
 import { useEffect, useRef, useState } from 'react';
-import { GlassTabBar } from 'glassparency';
-import { TAB_BAR_GLASS } from '../../glass.config.js';
+import { GlassSegmented } from 'glassparency';
 import usePoll from '../../lib/usePoll.js';
 import { api } from '../../lib/api.js';
 import { useApp } from '../../App.jsx';
@@ -406,13 +405,13 @@ function DeployCenter() {
     <div className={d.shell}>
       <div className={d.wrap}>
         <div className={s.row}>
-          <GlassTabBar glassProps={TAB_BAR_GLASS} className={d.tabs} value={tab} onChange={setTab} role="tablist" aria-label="Deploy center">
+          <GlassSegmented className={d.tabs} value={tab} onChange={setTab} role="tablist" aria-label="Deploy center">
             {['Sites', 'Behemoth', 'System', 'History'].map((t, i) => (
               <button key={t} type="button" role="tab" data-gp-item aria-selected={i === tab} className={d.tab}>
                 {t}
               </button>
             ))}
-          </GlassTabBar>
+          </GlassSegmented>
           <span className={s.spacer} />
           <GlassButton variant="icon" onClick={refresh} aria-label="Refresh" title="Refresh">
             <Icon name="refresh" />
